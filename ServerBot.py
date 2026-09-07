@@ -187,9 +187,19 @@ intents.message_content = True
 status = ['Windows 98 SE', 'Minesweeper', f'{platform.system()} {platform.release()}', 'system32', 'Fallout 2', 'Windows Vista', 'MS-DOS', 'Team Fortress 2', 'Discord Moderator Simulator', 'Arch Linux', f'ServerBot v{ver}', displayname]
 choice = random.choice(status)
 client = commands.Bot(command_prefix=prefix, intents=intents, activity=discord.Game(name=choice))
-testbot_cpu_type = platform.machine() or 'Unknown'
 accept_value = ['true', 'enabled', 'ena', 'yes', 'y', '1', 1, True]
 start_time = datetime.datetime.now()
+
+
+
+#OS check from /etc/os-release
+try:
+    os_release = platform.freedesktop_os_release()
+    OS_NAME             = os_release.get('NAME', 'Unknown')
+    OS_VERSION_ID       = os_release.get('VERSION_ID', 'Unknown')
+    OS_VERSION_CODENAME = os_release.get('VERSION_CODENAME', 'Unknown')
+except OSError:
+    OS_NAME = OS_VERSION_ID = OS_VERSION_CODENAME = 'Unknown'
 
 
 
@@ -297,15 +307,19 @@ file_incomplete_cmd         = "Incomplete command. Usage: .file { open | mkdir |
 touch_incomplete_cmd        = "Incomplete command. Usage: .touch <filename> [content]"
 chksize_error               = "Error occurred while checking file size."
 copiedlog                   = f"Information[ServerLog]: Copied Log to {maindir}/Files"
-ffmpeg_error                = "FFmpeg is not installed or File not found"
-voice_not_connected_error   = "You must be connected to VC first!"
-not_playing                 = "Music is not playing right now."
-leave_error                 = "How can I left, when I'm not in VC?"
 thread_error                = "Something went wrong. Try to type:\n.thread <NameWithoutSpaces> [Reason]\nReason is optional"
 not_allowed                 = "You're not allowed to use this command."
 SBservice                   = "Run post installation commands to enable ServerBot.service to start with system startup:\nsudo chmod 775 -R /BotDirectory/*\nsudo systemctl enable ServerBot -> Enables automatic startup\nsudo systemctl start ServerBot -> Optional (turns on Service)\nsudo systemctl daemon-reload -> if you're running this command second time\nREMEBER about Reading/Executing permissions for others!"
 badsite                     = "Something went wrong.\nHave you typed the correct address?\n..Or maybe the website just doesn't exist?"
-random_err                  = 'Something went wrong. Have you typed correct min/max values?'
+random_err                  = "Something went wrong. Have you typed correct min/max values?"
+VC_already_connected        = "Already connected to Voice Channel."
+VC_bot_not_connected        = "Not connected to VC."
+VC_usr_not_connected        = "You must be connected to VC first!"
+VC_invalid_channel          = "Join to VC where the bot is."
+VC_leave_error              = "How can I leave, when I'm not in VC?"
+VC_is_playing               = "Music is playing right now."
+VC_not_playing              = "Music is not playing right now."
+VC_ffmpeg_error             = "FFmpeg is not installed or File not found."
 
 
 
@@ -337,7 +351,7 @@ async def on_ready():
                 try:
                     await client.load_extension(f"modules.{i}")
                     if extendedErrMess in accept_value:
-                        message = f"Loaded {i} module."
+                        message = f"Loaded {i} module"
                         print(message)
                         logMessage(message)
                 except Exception as err:
@@ -348,10 +362,15 @@ async def on_ready():
     #Slash_command_sync
     try:
         syncd = await client.tree.sync()
-        print(f'Synced {len(syncd)} slash command(s)')
+        print(f'Synced {len(syncd)} slash command(s).')
     except Exception as err:
-        print("Can't sync slash commands\nSee Logs.txt for details.")
-        logMessage(f"Information[SlashCommandSync]: Error occurred while syncing slash commands: {err}")
+        if extendedErrMess in accept_value:
+            print(f"Cannot sync slash commands: {err}")
+        else:
+            print("Cannot sync slash commands.\nSee Logs.txt for details.")
+
+        message = f"Information[SlashCommandSync]: Error occurred while syncing slash commands: {err}"
+        logMessage(message)
 
     print(start_time.strftime('Time: %H:%M:%S\nDay:  %d.%m.%Y'))
     print('=' *40)
@@ -400,18 +419,18 @@ async def on_message(message):
         #Random/Fun
 #1
 @client.hybrid_command(
-    name        = 'random', 
-    description = "Shows your random number. Usage: .random <min> <max>"
-    )
+    name='random', 
+    help="Shows your random number. Usage: .random <min> <max>"
+)
 @app_commands.describe(
     min='Minimum value', 
     max='Maximum value'
-    )
+)
 async def random_num(
     ctx, 
-    min = commands.parameter(description="- Minimum value", default=int(1)), 
-    max = commands.parameter(description="- Maximum value", default=int(100))
-    ):
+    min = commands.parameter(description="Minimum value", default=int(1)), 
+    max = commands.parameter(description="Maximum value", default=int(100))
+):
     import random
     await ctx.defer()
     try:
@@ -426,24 +445,25 @@ async def random_num(
 
 #2
 @client.hybrid_command(
-    name        = 'botbanner', 
-    description = "Show bot's banner"
-    )
+    name='botbanner', 
+    help="Show bot's banner."
+)
 async def botbanner(ctx):
     await ctx.send(f'```{banner}```')
 
 
 #3
 @client.hybrid_command(
-    name        = 'banner', 
-    description = "Show your text as a Banner"
-    )
+    name='banner', 
+    help="Show your text as a banner."
+)
 @app_commands.describe(
-    text='Text to convert to banner'
-    )
+    text='Text to convert to banner.'
+)
 async def userbanner(
     ctx, *, 
-    text = commands.parameter(description='Text to convert to banner', default=None)):
+    text = commands.parameter(description='Text to convert to banner.', default=None)
+):
     if text is not None:
         userbanner = pyfiglet.figlet_format(text)
         await ctx.send(f'```{userbanner}```')
@@ -453,19 +473,19 @@ async def userbanner(
 
 #4
 @client.hybrid_command(
-    name        = 'ai', 
-    description = f"Talk with AI. Uses {ai_model} model."
-    )
+    name='ai', 
+    help=f"Talk with AI. Uses {ai_model} model."
+)
 @app_commands.describe(
-    question='Prompt/question for AI'
-    )
+    question='Prompt/question for AI.'
+)
 async def ai(
     ctx, *, 
-    question = commands.parameter(description="- Your prompt/question", default=None)
-    ):
+    question = commands.parameter(description="Your prompt/question.", default=None)
+):
     await ctx.defer()
     if ai_token is None:
-        await ctx.reply("AI token not found. Enter valid Gemini API token in the .env file to use this command.")
+        await ctx.reply("AI token not found. Enter valid Gemini API token in the '.env' file to use this command.")
         return
     if question is None:
         await ctx.reply("Incomplete command.\nType your question after command.")
@@ -510,16 +530,16 @@ async def ai(
 
 #5
 @client.hybrid_command(
-    name        = 'badge', 
-    description = "Shows user badges. Usage: .badge @user"
-    )
+    name='badge', 
+    help="Shows user badges. Usage: .badge @user"
+)
 @app_commands.describe(
-    member = 'Mention user to check badges'
-    )
+    member = 'Mention user to check badges.'
+)
 async def badge(
     ctx, 
-    member: discord.Member = commands.parameter(description="- Mention user to check badges")
-    ):
+    member: discord.Member = commands.parameter(description="Mention user to check badges.")
+):
     try:
         user_flags = member.public_flags.all()
         badges = [flag.name for flag in user_flags]
@@ -533,22 +553,29 @@ async def badge(
         #BotInfo
 #1
 @client.hybrid_command(
-    name        = 'manual', 
-    help        = "Sends HTML manual\n'web' - see manual in browser\n'local' - download HTML manual from Discord", 
-    description = "Sends HTML manual"
-    )
+    name='manual', 
+    help="Sends HTML manual.\n'web' - see manual in browser\n'local' - download HTML manual from Discord"
+)
 @app_commands.describe(
-    type = "{web | local} to see in browser or download from discord"
-    )
+    type = "{web | local} to see in browser or download from discord",
+    lang = "Language; available PL, EN. Optional for local manual."
+)
 async def manual(
     ctx, 
-    type = commands.parameter(description="- {web | local} to see in browser or download from discord")
-    ):
+    type = commands.parameter(description="{web | local} to see in browser or download from discord"),
+    lang = commands.parameter(description="Language; available PL, EN. Optional for local manual.", default=None)
+):
     try:
         if type == 'web':
             await ctx.send("ServerBot user Manual [PL](https://Kamile320.github.io/ServerBot/manualPL.html) [EN](https://Kamile320.github.io/ServerBot/manualEN.html)")
         elif type == 'local':
-            await ctx.send(file=discord.File(f'{maindir}/manualEN.html'))
+            if lang is None: lang = ""
+            if lang.lower() == 'pl':
+                await ctx.send(file=discord.File(f'{maindir}/manualPL.html'))
+            elif lang.lower() == 'en':
+                await ctx.send(file=discord.File(f'{maindir}/manualEN.html'))
+            else:
+                await ctx.send(file=discord.File(f'{maindir}/manualEN.html'))
         else:
             await ctx.send("Wrong type.\nChoose 'web' to read manual in browser or 'local' to download .html from Discord")
     except:
@@ -557,9 +584,9 @@ async def manual(
 
 #2
 @client.hybrid_command(
-    name        = 'credits', 
-    description = "See credits"
-    )
+    name='credits', 
+    help="See credits."
+)
 async def credits(ctx):
     embed = discord.Embed(
         title="***S e r v e r B o t***",
@@ -588,9 +615,9 @@ async def credits(ctx):
 
 #3
 @client.hybrid_command(
-    name        = 'time', 
-    description = "Shows local time"
-    )
+    name='time', 
+    help="See local time."
+)
 async def time(ctx):
     now = datetime.datetime.now()
     await ctx.send(now.strftime("Time: %H:%M:%S\nDay: %d.%m.%Y"))
@@ -598,18 +625,36 @@ async def time(ctx):
 
 #4
 @client.hybrid_command(
-    name        = 'ping', 
-    description = "Pings the bot"
-    )
-async def ping(ctx):
-    await ctx.send(f':tennis: Pong! ({round(client.latency * 1000)}ms)')
+    name='uptime',
+    help="See details about bot uptime."
+)
+async def uptime(ctx):
+    time_now = datetime.datetime.now()
+    started = start_time.strftime('Time: %H:%M:%S\nDay:  %d.%m.%Y')
+    await ctx.send(f"""***S e r v e r B o t*** *uptime statistics*:
+=============================
+Local time: **{time_now.strftime('%H:%M:%S, %d.%m.%Y')}**
+Start time: **{start_time.strftime('%H:%M:%S, %d.%m.%Y')}**
+Runtime:    **{(time_now - start_time).days} days running.**
+=============================
+"""
+)
 
 
 #5
 @client.hybrid_command(
-    name        = 'release', 
-    description = "View the latest changes made to the bot's code"
-    )
+    name='ping', 
+    help="Ping the bot."
+)
+async def ping(ctx):
+    await ctx.send(f':tennis: Pong! ({round(client.latency * 1000)}ms)')
+
+
+#6
+@client.hybrid_command(
+    name='release', 
+    help="View the latest changes made to the bot's code."
+)
 async def newest_update(ctx):
     await ctx.send(f"""
 [ServerBot v{ver}]
@@ -626,20 +671,25 @@ async def newest_update(ctx):
 - Removed old unused/useless commands
 - Updated template cog
 - Updated converter commands to v2.0 and moved to separate module (converters.py)
+- Added '.uptime' command
+- Updated Music commands; improvements and better error handling. Now no one can turn off/pause/resume music outside the VC. Updated message/error variables.
+- Updated .testbot and .testos commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
+  Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
+- Updated '.manual' command
 - Fixes and improvements
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
 """)
 
 
-#6
+#7
 @client.hybrid_command(
-    name        = 'next_update', 
-    description = "Shows future functions/updates"
-    )
+    name='next_update', 
+    help="See the future function/update ideas."
+)
 async def next_update(ctx):
     await ctx.send("""
-Ideas for Future Updates
+Ideas for Future Updates:
 - Better Informations/Errors
 - More embed messages
 - Database support and leveling system (sqlite3)
@@ -654,15 +704,15 @@ You can give your own ideas on my [Discord Server](https://discord.gg/UMtYGAx5ac
 #1
 @client.command(
     name='ShutDown', 
-    help="Turn off the Bot"
-    )
+    help="Turn off the Bot."
+)
 async def ShutDown(ctx):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
 
     await ctx.send(f'Shutting down...')
-    print("Information[ShutDown]: Started turning off the Bot")
+    print("Information[ShutDown]: Started turning off the Bot...")
     await asyncio.sleep(1)
 
     try:
@@ -695,15 +745,15 @@ async def ShutDown(ctx):
 #2
 @client.hybrid_command(
     name='copylog', 
-    help="Copies Bot Log file\nappend   -> adds new value to older in Files/Logs.txt\nreplace  -> clears old Files/Logs.txt and adds new content\nclearall -> clears all Logs")
+    help="Copies Bot Log file.\nappend   -> adds new value to older in Files/Logs.txt\nreplace  -> clears old Files/Logs.txt and adds new content\nclearall -> clears all Logs"
+)
 @app_commands.describe(
     mode="{ append | replace | clearall }"
-    )
+)
 async def copylog(
     ctx, 
-    mode = commands.parameter(description="- { append | replace | clearall }")
-    ):
-
+    mode = commands.parameter(description="{ append | replace | clearall }")
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
@@ -743,8 +793,8 @@ async def copylog(
 #3
 @client.command(
     name='bash', 
-    help="Runs Bash like scripts on hosting computer (Linux only)\nUses .sh extensions\nBest to work with .touch command"
-    )
+    help="Run Bash like scripts on hosting computer (Linux only).\nUses shell scripts.\nBest to work with '.touch' command."
+)
 async def bash(ctx, file=None):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
@@ -773,8 +823,8 @@ async def bash(ctx, file=None):
 #4
 @client.hybrid_command(
     name='rebuild', 
-    help="Rebuilds files and directories"
-    )
+    help="Rebuild files and directories."
+)
 async def rebuild(ctx):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
@@ -826,16 +876,15 @@ async def rebuild(ctx):
 #5
 @client.hybrid_command(
     name='mkshortcut', 
-    help="Creates a shortcut on your Desktop. (Linux (Ubuntu 22.04 based) only)\nType: .mkshortcut [Name of your Desktop Folder (Desktop/Pulpit etc.)]"
-    )
+    help="Creates a shortcut on your Desktop. (For Ubuntu 22.04 based systems only)\nType: .mkshortcut [Name of your Desktop Folder (Desktop/Pulpit etc.)]"
+)
 @app_commands.describe(
-    desk="Name of your desktop folder/directory"
-    )
+    desk="Name of your desktop folder/directory."
+)
 async def mkshortcut(
     ctx, 
-    desk = commands.parameter(description="- Name of your desktop folder/directory")
-    ):
-
+    desk = commands.parameter(description="Name of your desktop folder/directory.")
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
@@ -860,16 +909,15 @@ async def mkshortcut(
 #6
 @client.hybrid_command(
     name='mkservice', 
-    help="Adds ServerBot to systemd to start with system startup (Bot needs to be running as root)\nMode:\n'def'  -> creates default autorun entry (python3)\n'venv' -> creates autorun entry that uses python virtual environment created by setup.sh (mkvenv.sh)\n.venv directory is located in the ServerBot main directory\nIt's recommended to save bot files into main (root) directory (/ServerBot) with 775 permissions (chmod 775 recursive). Without these permissions to bot files, systemd startup will not work. Do not place bot in your home dir."
-    )
+    help="Add ServerBot to systemd to start with system startup. (Bot needs to be running as root)\nMode:\n'def'  -> creates default autorun entry (python3)\n'venv' -> creates autorun entry that uses python virtual environment created by setup.sh (mkvenv.sh)\n.venv directory is located in the ServerBot main directory\nIt's recommended to save bot files into main (root) directory (/ServerBot) with 775 permissions (chmod 775 recursive). Without these permissions to bot files, systemd startup will not work. Do not place bot in your home dir."
+)
 @app_commands.describe(
     mode="'def' for default autorun entry; 'your venv name' for entry in selected venv"
-    )
+)
 async def mkservice(
     ctx, 
-    mode = commands.parameter(description="- { 'def' | 'your venv name' }")
-    ):
-
+    mode = commands.parameter(description="{ 'def' | 'your venv name' }")
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
@@ -941,18 +989,17 @@ async def mkservice(
 #7
 @client.hybrid_command(
     name        = 'pingip', 
-    description = "Pings selected IPv4 address. Usage: .pingip <ip address> [count]"
-    )
+    description = "Ping selected IPv4 address. Usage: .pingip <ip address> [count]"
+)
 @app_commands.describe(
-    ip    = "IP address or domain/hostname", 
-    count = "How many pings/ICMP packets to send"
-    )
+    ip    = "IP address or domain/hostname.", 
+    count = "How many pings/ICMP packets to send."
+)
 async def pingip(
     ctx, 
-    ip    = commands.parameter(description="- IP address or domain/hostname"), 
-    count = commands.parameter(description="- How many pings/ICMP packets to send", default=1)
-    ):
-
+    ip    = commands.parameter(description="IP address or domain/hostname."), 
+    count = commands.parameter(description="How many pings/ICMP packets to send.", default=1)
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
@@ -977,17 +1024,16 @@ async def pingip_error(ctx, error):
 @client.hybrid_command(
     name='module', 
     help="Manage built-in and additional modules (cogs).\nload   -> loads module\nunload -> unloads module\nreload -> reload module\nlist   -> lists available modules from 'modules' directory. Add 'active' to list only active modules."
-    )
+)
 @app_commands.describe(
     mode="{ load | unload | reload | list }", 
     name="Name of your cog/module or 'active' to see active modules when 'list' mode selected"
-    )
+)
 async def module(
     ctx, 
-    mode = commands.parameter(description="- { load | unload | reload | list }", default=None), *, 
-    name = commands.parameter(description="- Cog/module name or 'active' when using 'list'", default=None)
-    ):
-
+    mode = commands.parameter(description="{ load | unload | reload | list }", default=None), *, 
+    name = commands.parameter(description="Cog/module name or 'active' when using 'list'", default=None)
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
         return
@@ -1069,8 +1115,8 @@ Available modules:\n- {br.join(listdir)}""")
 #9
 @client.hybrid_command(
     name='sync', 
-    description="Sync slash commands"
-    )
+    description="Sync slash commands."
+)
 async def sync(ctx):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
@@ -1090,20 +1136,19 @@ async def sync(ctx):
 #1
 @client.hybrid_command(
     name='db', 
-    help="Database commands\n.db register {userID} {nickname} - manually registers user in database. Nickname is optional.\n.db remove {userID} - removes user from database.\n.db op {userID} - gives Moderator role to user (Discord bot mod).\n.db deop {userID} - removes Mod role from user.\n.db select {userID} - search user data in database.\n.db setnickname {nickname} {userID} - updates user nickname."
-    )
+    help="Database commands.\n.db register {userID} {nickname} - manually registers user in database. Nickname is optional.\n.db remove {userID} - removes user from database.\n.db op {userID} - gives Moderator role to user (Discord bot mod).\n.db deop {userID} - removes Mod role from user.\n.db select {userID} - search user data in database.\n.db setnickname {nickname} {userID} - updates user nickname."
+)
 @app_commands.describe(
     mode     = "{ register | remove | op | deop | select | setnickname }", 
     user     = "UserID", 
     nickname = "Nickname (optional)"
-    )
+)
 async def db(
     ctx, 
     mode     = commands.parameter(description="{ register | remove | op | deop | select | setnickname }"), 
     user     = commands.parameter(description="UserID"), *, 
     nickname = commands.parameter(description="Nickname (optional)", default=None)
-    ):
-
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
         return
@@ -1193,8 +1238,8 @@ async def db(
 #2
 @client.hybrid_command(
     name='showdb', 
-    help="Save and send database content in .txt file"
-    )
+    help="Save and send database content in '.txt' file."
+)
 async def showdb(ctx):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.reply(not_allowed)
@@ -1217,7 +1262,7 @@ async def showdb(ctx):
 @client.hybrid_command(
     name='testbot', 
     help="Test some functions of Host and Bot."
-    )
+)
 async def testbot(ctx):
     await ctx.defer()
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
@@ -1231,18 +1276,20 @@ Bot name: **{client.user}**
 DisplayName: **{displayname}**
 Version: **{ver}**
 Prefix: **{prefix}**
-CPU Usage: **{psutil.cpu_percent()}%**
-CPU Cores: **{psutil.cpu_count(logical=False)}/{psutil.cpu_count(logical=True)}**
-Arch: **{testbot_cpu_type}**
-RAM Usage: **{psutil.virtual_memory().percent}%**
 Ping: **{round(client.latency * 1000)} ms**
+CPU Usage: **{psutil.Process(os.getpid()).cpu_percent()}%**
+RAM Usage: **{round(psutil.Process(os.getpid()).memory_info().rss / (1024 ** 2), 2)} MB**
+Total RAM Usage: **{psutil.virtual_memory().percent}%**
+Total CPU Usage: **{psutil.cpu_percent()}%**
+CPU Cores: **{psutil.cpu_count(logical=False)}/{psutil.cpu_count(logical=True)}**
+Arch: **{platform.machine() or 'Unknown'}**
 OS Type: **{os_check()}**
 OS Version: **{platform.system()} {platform.release()}**
 OS Kernel: **{platform.version()}**
 Bot Current Dir: **{os.getcwd()}**
 Bot Main Dir: **{maindir}**
 Music library: **{medialib}**
-Loaded modules: **{len(loaded_modules)}**
+Loaded modules: **{len(loaded_modules) or 'None'}**
 File size: **{os.path.getsize(f'{maindir}/ServerBot.py')} B**
 Floppy: **{'Yes' if os.path.exists('/dev/fd0') else 'No'}**
 ========================================================""")
@@ -1254,22 +1301,26 @@ Floppy: **{'Yes' if os.path.exists('/dev/fd0') else 'No'}**
 @client.hybrid_command(
     name='testos', 
     help="Check information about Operating System and Hardware."
-    )
+)
 async def testos(ctx):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         await ctx.send(f"""
 ***Operating System Information***:
 ========================================================
 Type: **{os_check()}**
-Version: **{platform.system()} {platform.release()}**
-Kernel: **{platform.version()}**
+System: **{platform.system()} {platform.release()}**
+Kernel build: **{platform.version()}**
+Name: **{OS_NAME}**
+Version: **{OS_VERSION_ID}**
+Codename: **{OS_VERSION_CODENAME}**
 Hostname: **{platform.node() or 'Unknown'}**
 
 Hardware info:
     CPU Usage: **{psutil.cpu_percent()}%**
     RAM Usage: **{psutil.virtual_memory().percent}%**
     CPU Cores: **{psutil.cpu_count(logical=False)}/{psutil.cpu_count(logical=True)}**
-    Arch: **{testbot_cpu_type}**
+    Arch: **{platform.machine() or 'Unknown'}**
+    Floppy: **{'Yes' if os.path.exists('/dev/fd0') else 'No'}**
 ========================================================""")
     else:
         await ctx.send(not_allowed)
@@ -1279,7 +1330,7 @@ Hardware info:
 @client.hybrid_command(
     name='disks', 
     help="Shows mounted disks with free disk space (Linux only - uses 'df -h' command)."
-    )
+)
 async def disk(ctx):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
@@ -1294,15 +1345,14 @@ async def disk(ctx):
 @client.hybrid_command(
     name='delete', 
     help="Deletes set amount of messages.\n.delete <amount>"
-    )
+)
 @app_commands.describe(
     amount="Amount of recent messages to delete."
-    )
+)
 async def delete(
     ctx, 
     amount: int = commands.parameter(description="Amount of recent messages to delete.", default=1)
-    ):
-
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         await ctx.defer()
 
@@ -1320,9 +1370,11 @@ async def delete(
 @client.hybrid_command(
     name='cleaner', 
     help="Wipes out last 100 messages on channel."
-    )
+)
 async def cleaner(ctx):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
+        await ctx.defer()
+
         deleted = await ctx.channel.purge(limit=100)
         await ctx.channel.send(f'[Cleaner] Deleted last 100 messages.')
         
@@ -1337,16 +1389,16 @@ async def cleaner(ctx):
 @client.hybrid_command(
     name='webreq', 
     help="Sends website request codes and headers.\n.webreq { get | getheader } <website>"
-    )
+)
 @app_commands.describe(
     mode = "{ get | getheader } to get response status code or header.",
     web  = "Link to website."
-    )
+)
 async def webreq(
     ctx, 
     mode = commands.parameter(description="{ get | getheader } to get response status code or header."), *, 
     web  = commands.parameter(description="Link to website.")
-    ):
+):
 
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
@@ -1382,17 +1434,16 @@ async def webreq(
 @client.hybrid_command(
     name='kick', 
     help="Kick members.\n.kick @member [reason]"
-    )
+)
 @app_commands.describe(
     member="@Mention of user you want to kick.",
     reason="Optional reason for kicking the user."
-    )
+)
 async def kick(
     ctx, 
     member: discord.Member  = commands.parameter(description="@Mention of user you want to kick."), *, 
     reason                  = commands.parameter(description="Optional reason for kicking the user.", default=None)
-    ):
-
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
             await member.kick(reason=reason)
@@ -1411,17 +1462,16 @@ async def kick(
 @client.hybrid_command(
     name='ban', 
     help="Ban members.\n.ban @member [reason]"
-    )
+)
 @app_commands.describe(
     member="@Mention of user you want to ban.",
     reason="Optional reason for banning the user."
-    )
+)
 async def ban(
     ctx, 
     member: discord.Member  = commands.parameter(description="@Mention of user you want to ban."), *, 
     reason                  = commands.parameter(description="Optional reason for banning the user.", default=None)
-    ):
-
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
             await member.ban(reason=reason)
@@ -1440,17 +1490,16 @@ async def ban(
 @client.hybrid_command(
     name='unban', 
     help="Unban members.\n.unban @member [reason]"
-    )
+)
 @app_commands.describe(
     member="@Mention of user you want to unban.",
     reason="Optional reason for unbanning the user."
-    )
+)
 async def unban(
     ctx, 
     member: discord.Member  = commands.parameter(description="@Mention of user you want to unban."), *, 
     reason                  = commands.parameter(description="Optional reason for unbanning the user.", default=None)
-    ):
-
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
             await ctx.guild.unban(member, reason=reason)
@@ -1471,15 +1520,14 @@ async def unban(
 @client.hybrid_command(
     name='invitegen', 
     help="Create invite link to specific channel via ID.\n.invitegen [channelID] - if None, bot will create invite link to current channel."
-    )
+)
 @app_commands.describe(
     channel_id="ID of selected channel."
-    )
+)
 async def invitegen(
     ctx, 
     channel_id: int = commands.parameter(description="ID of selected channel.", default=None)
-    ):
-
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         try:
             if channel_id is None:
@@ -1502,16 +1550,16 @@ async def invitegen(
 @client.hybrid_command(
     name='echo', 
     help="Make the bot say something.\n.echo <channelID> <message> - you have to type channel ID. It's recommended to use slash version of this command (easier to use)."
-    )
+)
 @app_commands.describe(
-    message     = "Message to send", 
-    channel_id  = "Channel ID where message will be sent"
-    )
+    channel_id = "Channel ID where message will be sent.",
+    message    = "Message to send."
+)
 async def echo(
     ctx, 
-    channel_id: str = commands.parameter(description="Channel ID where message will be sent", default=None), *, 
-    message         = commands.parameter(description="Message to send")
-    ):
+    channel_id: str = commands.parameter(description="Channel ID where message will be sent.", default=None), *, 
+    message         = commands.parameter(description="Message to send.")
+):
     if str(ctx.message.author.id) in admin_usr or is_mod(ctx.message.author.id):
         await ctx.defer(ephemeral=True)
         try:
@@ -1542,61 +1590,133 @@ async def echo(
 
         #VoiceChannel
 #1 - connect
-@client.command(name='join', help="Join Voice Channel")
+@client.hybrid_command(
+    name='join', 
+    help="Join Voice Channel."
+)
 async def connect(ctx):
     if (ctx.author.voice):
         channel = ctx.message.author.voice.channel
-        voice = await channel.connect()
+        vc_conn = ctx.guild.voice_client
+
+        if vc_conn and vc_conn.is_connected():
+            if vc_conn.channel.id == channel.id:
+                return await ctx.reply(VC_already_connected)
+            
+            await vc_conn.move_to(channel)
+            voice = vc_conn
+        else:
+            voice = await channel.connect()
         
         if (JLS in accept_value):
+            if voice.is_playing():
+                voice.stop()
             source = FFmpegPCMAudio(f'{maindir}/Media/join.wav')
             voice.play(source)
         
-        await ctx.reply(f'Connected to {channel.name}')
+        await ctx.reply(f'Connected to {channel.name}.')
         
         message = f'Information[VoiceChat]: Joined to {channel.name}'
         printMessage(message)
         logMessage(message)
     else:
-        await ctx.reply(voice_not_connected_error)
+        await ctx.reply(VC_usr_not_connected)
+
+@connect.error
+async def connect_error(ctx, error):
+    actual_error = getattr(error, "original", error)
+    if extendedErrMess in accept_value:
+        await ctx.reply(f'Something went wrong: {actual_error}')
+    else:
+        await ctx.reply(f'Something went wrong. See Logs.txt for more details.')
+    message = f"Information[VoiceChat]: Something went wrong while joining VC - {actual_error}"
+    printMessage(message)
+    logMessage(message)
+
 
 #2 - disconnect
-@client.command(name='leave', help="Leave Voice Channel")
+@client.hybrid_command(
+    name='leave', 
+    help="Leave Voice Channel."
+)
 async def disconnect(ctx):
     if (ctx.voice_client):
-        channel = ctx.message.author.voice.channel
+        if ctx.message.author.voice: 
+            channel = ctx.message.author.voice.channel
+        else:
+            return await ctx.reply(VC_usr_not_connected)
+
         voice = ctx.guild.voice_client
 
         if (JLS in accept_value):
+            if voice.is_playing():
+                voice.stop()
             source = FFmpegPCMAudio(f'{maindir}/Media/leave.wav')
             voice.play(source)
             await asyncio.sleep(3)
         
         await ctx.guild.voice_client.disconnect()
-        await ctx.reply("Left from VC")
+        await ctx.reply("Left from VC.")
         
         message = f'Information[VoiceChat]: User forced bot to leave from: {channel.name}'
         printMessage(message)
         logMessage(message)
     else:
-        await ctx.reply(leave_error)
+        await ctx.reply(VC_leave_error)
+
+@disconnect.error
+async def disconnect_error(ctx, error):
+    actual_error = getattr(error, "original", error)
+    if extendedErrMess in accept_value:
+        await ctx.reply(f'Something went wrong: {actual_error}')
+    else:
+        await ctx.reply(f'Something went wrong. See Logs.txt for more details.')
+    message = f"Information[VoiceChat]: Something went wrong while leaving VC - {actual_error}"
+    printMessage(message)
+    logMessage(message)
+
 
 #3 - play
-@client.command(name='play', help="Play a local music file.\n.play {filename*}\n*Type full directory path when file isn't located in current dir, or if ForceMediaDir is set to False")
-async def play(ctx, *, name):
+@client.hybrid_command(
+    name='play', 
+    help="Play a local music file.\n.play <filename*>\n*Type full directory path when file isn't located in current dir, or ForceMediaDir is set to False"
+)
+@app_commands.describe(
+    name="Filename or path to file."
+)
+async def play(
+    ctx, *, 
+    name = commands.parameter(description="Filename or path to file.")
+):
     try:
+        #Joining
         try:
             channel = ctx.message.author.voice.channel
-            voice = await channel.connect()
+            vc_conn = ctx.guild.voice_client
+
+            if vc_conn and vc_conn.is_connected():
+                if vc_conn.channel.id == channel.id:
+                    message = f"Information[VoiceChat]: {VC_already_connected} [{channel.name}]"
+                    printMessage(message)
+                    logMessage(message)
+
+                await vc_conn.move_to(channel)
+                voice = vc_conn
+            else:
+                voice = await channel.connect()
             
             message = f'Information[VoiceChat]: Joined to {channel.name}'
             printMessage(message)
             logMessage(message)
-        except:
-            message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?"
-            print(message)
+        except Exception as err:
+            if extendedErrMess in accept_value:
+                message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?\nDetails: {err}"
+            else:
+                message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?"
+            printMessage(message)
             logMessage(message)
 
+        #Play music
         try:
             if (FMD in accept_value):
                 music = f"{medialib}/{name}"
@@ -1605,7 +1725,7 @@ async def play(ctx, *, name):
                     voice = ctx.guild.voice_client
                     source = FFmpegPCMAudio(music)
                     voice.play(source)
-                    await ctx.reply(f"Playing {name}...")
+                    await ctx.reply(f"Playing '{name}'...")
                 else:
                     await ctx.reply("Can't find source file from library.")
 
@@ -1627,13 +1747,25 @@ async def play(ctx, *, name):
     
     except Exception as err:
         if extendedErrMess in accept_value:
-            await ctx.reply(f"{voice_not_connected_error}\nException: {err}")
+            await ctx.reply(f"{VC_usr_not_connected}\nException: {err}")
         else:
-            await ctx.reply(f"{voice_not_connected_error}")
+            await ctx.reply(f"{VC_usr_not_connected}")
+
 
 #4 - ytplay
-@client.command(name='ytplay', help="Play music from YouTube URL\n.ytplay {url/search} {URL/Title}\nurl - playing from YouTube URL's\nsearch - playing from typed phrase")
-async def ytplay(ctx, type, *, url):
+@client.hybrid_command(
+    name='ytplay', 
+    help="Play music from YouTube URL.\n.ytplay { url | search } { URL | Title }\nurl - playing from YouTube URL's\nsearch - playing from typed phrase"
+)
+@app_commands.describe(
+    type  = "{ URL | search }", 
+    value = "{ URL | Title to search }"
+)
+async def ytplay(
+    ctx, 
+    type  = commands.parameter(description="{ URL | search }"), *, 
+    value = commands.parameter(description="{ URL | Title to search }")
+):
     try:
         #Joining
         try:
@@ -1643,16 +1775,21 @@ async def ytplay(ctx, type, *, url):
             message = f'Information[VoiceChat]: Joined to {channel.name}'
             printMessage(message)
             logMessage(message)
-        except:
-            message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?"
-            printMessage(message)
-            logMessage(message)
+        except Exception as err:
+            if extendedErrMess in accept_value:
+                message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?\nDetails: {err}"
+                printMessage(message)
+                logMessage(message)
+            else:
+                message = f"Information[VoiceChat]: Can't join to {channel.name}. Already joined?"
+                printMessage(message)
+                logMessage(message)
 
         #URL Playing
         if type == 'url':
             try:
                 loop = asyncio.get_event_loop()
-                data = await loop.run_in_executor(None, lambda: ytdl.extract_info(url, download=False))
+                data = await loop.run_in_executor(None, lambda: ytdl.extract_info(value, download=False))
                 song = data['url']
                 voice = ctx.guild.voice_client
                 player = discord.FFmpegPCMAudio(song, **ffmpeg_options)
@@ -1664,7 +1801,7 @@ async def ytplay(ctx, type, *, url):
         #Phrase Playing
         elif type == 'search':
             try:
-                search_results = ytdl_search.extract_info(f"ytsearch:{url}", download=False)
+                search_results = ytdl_search.extract_info(f"ytsearch:{value}", download=False)
                 for entry in search_results['entries']:
                     output = entry['url']
                     
@@ -1685,16 +1822,27 @@ async def ytplay(ctx, type, *, url):
                 player = discord.FFmpegPCMAudio(song, **ffmpeg_options)
                 voice.play(player)
                 await ctx.reply(f'Playing from source...')
+
             except Exception as exc:
                 await ctx.reply(f"Can't play music.\nSource exist?\nPossible cause: {exc}")
         else:
-            await ctx.send("Wrong mode. Type '.ytplay url/search link/phrase'")
+            await ctx.reply("Wrong mode. Type '.ytplay url/search link/phrase'")
     except:
-        await ctx.reply(voice_not_connected_error)
+        await ctx.reply(VC_usr_not_connected)
+
 
 #5 - ytsearch
-@client.command(name='ytsearch', help="Search YouTube Videos by typed phrase")
-async def ytsearch(ctx, *, search):
+@client.hybrid_command(
+    name='ytsearch', 
+    help="Search YouTube Videos by typed phrase."
+)
+@app_commands.describe(
+    search="Title of YouTube video."
+)
+async def ytsearch(
+    ctx, *, 
+    search = commands.parameter(description="Title of YouTube video.")
+):
     try:
         search_results = ytdl_search.extract_info(f"ytsearch:{search}", download=False)
         for entry in search_results['entries']:
@@ -1711,39 +1859,91 @@ async def ytsearch(ctx, *, search):
         printMessage(message)
         logMessage(message)
 
+
 #6 - stop
-@client.command(name='stop', help="Stop playing audio")
+@client.hybrid_command(
+    name='stop', 
+    help="Stop playing audio."
+)
 async def stop(ctx):
-    voice = ctx.guild.voice_client
-    if voice.is_playing():
-        voice.stop()
+    if ctx.guild.voice_client:
+        voice = ctx.guild.voice_client
     else:
-        await ctx.reply(not_playing)
+        return await ctx.reply(VC_bot_not_connected)
+
+    if ctx.message.author.voice:
+        user = ctx.message.author.voice
+    else:
+        return await ctx.reply(VC_usr_not_connected)
+
+    if user.channel.id == voice.channel.id:
+        if voice.is_playing():
+            voice.stop()
+        else:
+            await ctx.reply(VC_not_playing)
+    else:
+        return await ctx.reply(VC_invalid_channel)
+
 
 #7 - pause
-@client.command(name='pause', help="Pause/Resume playing audio")
+@client.hybrid_command(
+    name='pause', 
+    help="Pause/Resume playing audio."
+)
 async def pause(ctx):
-    voice = ctx.guild.voice_client
-    if voice.is_playing():
-        voice.pause()
-    elif voice.is_paused():
-        voice.resume()
+    if ctx.guild.voice_client:
+        voice = ctx.guild.voice_client
     else:
-        await ctx.reply(not_playing)
+        return await ctx.reply(VC_bot_not_connected)
+
+    if ctx.message.author.voice:
+        user = ctx.message.author.voice
+    else:
+        return await ctx.reply(VC_usr_not_connected)
+
+    if user.channel.id == voice.channel.id:
+        if voice.is_playing():
+            voice.pause()
+        elif voice.is_paused():
+            voice.resume()
+        else:
+            await ctx.reply(VC_not_playing)
+    else:
+        return await ctx.reply(VC_invalid_channel)
+
 
 #8 - resume
-@client.command(name='resume', help="Resume playing audio")
+@client.hybrid_command(
+    name='resume', 
+    help="Resume playing audio."
+)
 async def resume(ctx):
-    voice = ctx.guild.voice_client
-    if voice.is_paused():
-        voice.resume()
-    elif voice.is_playing():
-        await ctx.send("Music is playing right now")
+    if ctx.guild.voice_client:
+        voice = ctx.guild.voice_client
     else:
-        await ctx.reply(not_playing)
+        return await ctx.reply(VC_bot_not_connected)
+
+    if ctx.message.author.voice:
+        user = ctx.message.author.voice
+    else:
+        return await ctx.reply(VC_usr_not_connected)
+
+    if user.channel.id == voice.channel.id:
+        if voice.is_paused():
+            voice.resume()
+        elif voice.is_playing():
+            await ctx.send(VC_is_playing)
+        else:
+            await ctx.reply(VC_not_playing)
+    else:
+        return await ctx.reply(VC_invalid_channel)
+
 
 #9 - waiting
-@client.command(name='waiting', help="Say everyone that you're waiting!")
+@client.hybrid_command(
+    name='waiting', 
+    help="Say everyone that you're waiting!"
+)
 async def wait(ctx):
     try:
         voice = ctx.guild.voice_client
@@ -1751,13 +1951,17 @@ async def wait(ctx):
         voice.play(source)
         await ctx.reply(f"@everyone, {ctx.author.mention} is waiting!")
     except AttributeError:
-        await ctx.reply(voice_not_connected_error)
+        await ctx.reply(VC_usr_not_connected)
     except:
-        await ctx.reply(ffmpeg_error)
+        await ctx.reply(VC_ffmpeg_error)
+
 
 #10 - library
 if (FMD in accept_value):
-    @client.command(name='library', help="Show list of music files in media library")
+    @client.hybrid_command(
+        name='library', 
+        help="Show list of music files in media library."
+    )
     async def library(ctx):
             list = os.listdir(medialib)
             nl = ',\n'
@@ -2172,12 +2376,12 @@ async def portal_send(ctx, *, mess):
 
 
         #Test_Commands
-#1
+#1 - Old test command to check if bot responds. 
 #@client.command(name='test', help="test", tts=True)
 #async def test(ctx):
 #    await ctx.send(f'test {ctx.author.mention}')
 
-#2
+#2 - Would you like to have 9999+ unread messages? Do you love spam and discord notifications? Then this command is for you!  
 #@client.command(name='ServerKiller', help="Don't use this")
 #async def kill(ctx):
 #    while True:
