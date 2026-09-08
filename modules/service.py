@@ -5,22 +5,38 @@ from dotenv import load_dotenv
 import os
 import subprocess
 
-load_dotenv()
 
 class ServiceMonitor(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.admin_usr = os.getenv('admin_usr')
+        bot_maindir = getattr(bot, "maindir", None)
+        if bot_maindir and os.path.isdir(bot_maindir):
+            self.maindir = bot_maindir
+        else:
+            print("[service.py] Cannot load bot root directory! Setting up path to module file as root directory...")
+            self.maindir = os.path.dirname(os.path.abspath(__file__))
 
+        try:
+            load_dotenv(f"{self.maindir}/.env")
+        except Exception as err:
+            print(f"[service.py] Cannot load .env file! Exception: {err}")
+
+        self.admin_usr   = os.getenv('admin_usr') or ''
         self.service_err = "Something went wrong.\nHave you added the service entries to the .env file?"
         self.not_allowed = "You're not allowed to use this command."
 
 
     @commands.hybrid_command(
-            name='service',
-            help="List active/inactive systemd services.\nUses systemctl (systemd)\n\nlist            -> List entries in the '.env' file\nstatus          -> List service entries and check if they're active\nstatus-detailed -> Same as above, but with details (systemctl status [service name])\nupdate-env      -> Create 'service_list' variable in the .env file\nabout           -> More information about the module\n[service name]  -> Show current status of service in systemd")
-    @app_commands.describe(mode="list, status, status-detailed, update-env, about, [service name]")
-    async def service_cmd(self, ctx, mode = commands.parameter(description="- list, status, status-detailed, update-env, about, [service name]")):
+        name='service',
+        help="List active/inactive systemd services.\nUses systemctl (systemd)\n\nlist            -> List entries in the '.env' file\nstatus          -> List service entries and check if they're active\nstatus-detailed -> Same as above, but with details (systemctl status [service name])\nupdate-env      -> Create 'service_list' variable in the .env file\nabout           -> More information about the module\n[service name]  -> Show current status of service in systemd"
+    )
+    @app_commands.describe(
+        mode="{ list | status | status-detailed | update-env | about | [service name] }"
+    )
+    async def service_cmd(
+        self, ctx, 
+        mode = commands.parameter(description="{ list | status | status-detailed | update-env | about | [service name] }")
+    ):
         if str(ctx.message.author.id) not in self.admin_usr:
             await ctx.send(self.not_allowed)
             return
@@ -56,9 +72,8 @@ class ServiceMonitor(commands.Cog):
         elif mode == 'update-env':
             try:
                 await ctx.send("Adding 'service_list' to the .env file...")
-                env = open(f'.env', 'a', encoding='utf-8')
-                env.write("\n#Service_module\nservice_list = ','\n")
-                env.close()
+                with open(f'{self.maindir}/.env', 'a', encoding='utf-8') as env:
+                    env.write("\n#Service_module\nservice_list = ','\n")
                 await ctx.send("Updated successfully the .env file. It's recommended to restart the bot.")
             except Exception as err:
                 await ctx.reply(f"Failed to update the .env file: {err}")
