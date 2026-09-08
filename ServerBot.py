@@ -160,7 +160,7 @@ print(banner)
 
 #Loading .env
 try:
-    load_dotenv()
+    load_dotenv(f"{maindir}/.env")
     ############# token/intents/etc ################
     TOKEN = os.getenv('TOKEN') or ''
     prefix = os.getenv('custom_prefix') or '.'
@@ -177,7 +177,7 @@ try:
     LAM = str(os.getenv('LoadAllModules')).lower()
     ################################################
 except Exception as err:
-    print(f"CAN'T LOAD .env FILE!\nCreate .env file using setup.sh and fill it with proper values!\nException: {err}")
+    print(f"CAN'T LOAD .env FILE!\nFill the .env file with proper values!\nException: {err}")
 
 
 
@@ -187,6 +187,7 @@ intents.message_content = True
 status = ['Windows 98 SE', 'Minesweeper', f'{platform.system()} {platform.release()}', 'system32', 'Fallout 2', 'Windows Vista', 'MS-DOS', 'Team Fortress 2', 'Discord Moderator Simulator', 'Arch Linux', f'ServerBot v{ver}', displayname]
 choice = random.choice(status)
 client = commands.Bot(command_prefix=prefix, intents=intents, activity=discord.Game(name=choice))
+client.maindir = maindir
 accept_value = ['true', 'enabled', 'ena', 'yes', 'y', '1', 1, True]
 start_time = datetime.datetime.now()
 
@@ -665,7 +666,7 @@ async def newest_update(ctx):
 - Changed .testbot .ping .random .ai .echo to hybrid commands; removed separate slash versions of these commands
 - Updating structure of Admin only commands - in progress
 - Moving most of the commands to hybrid commands (supporting prefix and slash commands at once) - in progress
-- Updated .env file scheme
+- Updated .env file scheme and improved loading it
 - Updated ACL to v5.0
 - Updated file manager/directory commands
 - Removed old unused/useless commands
@@ -676,6 +677,7 @@ async def newest_update(ctx):
 - Updated .testbot and .testos commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
   Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
 - Updated '.manual' command
+- Maindir variable can be passed to cogs
 - Fixes and improvements
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
