@@ -1,12 +1,20 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
+#import os
 
 #It's a simple template for creating a cog
 
 class TemplateCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        # If necessary, you can get the bot's maindir variable (bot's root directory) from the main file.
+        #bot_maindir = getattr(bot, "maindir", None)
+        #if bot_maindir and os.path.isdir(bot_maindir):
+        #    self.maindir = bot_maindir
+        #else:
+        #    print("[template.py] Cannot load bot root directory! Setting up path to module file as root directory...")
+        #    self.maindir = os.path.dirname(os.path.abspath(__file__))
 
     @commands.command(name='test', help="Test command")
     async def test_prefix(self, ctx):
