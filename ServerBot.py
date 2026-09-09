@@ -301,7 +301,7 @@ file_incomplete_cmd         = "Incomplete command. Usage: .file { open | mkdir |
 touch_incomplete_cmd        = "Incomplete command. Usage: .touch <filename> [content]"
 chksize_error               = "Error occurred while checking file size."
 copiedlog                   = f"Information[ServerLog]: Copied Log to {maindir}/Files"
-thread_error                = "Something went wrong. Try to type:\n.thread <NameWithoutSpaces> [Reason]\nReason is optional"
+thread_error                = "Something went wrong. Try to type: `.thread <name> [slowmode] [reason]`"
 not_allowed                 = "You're not allowed to use this command."
 SBservice                   = "Run post installation commands to enable ServerBot.service to start with system startup:\nsudo chmod 775 -R /BotDirectory/*\nsudo systemctl enable ServerBot -> Enables automatic startup\nsudo systemctl start ServerBot -> Optional (turns on Service)\nsudo systemctl daemon-reload -> if you're running this command second time\nREMEBER about Reading/Executing permissions for others!"
 badsite                     = "Something went wrong.\nHave you typed the correct address?\n..Or maybe the website just doesn't exist?"
@@ -601,7 +601,8 @@ async def newest_update(ctx):
 - Updated .module command - now synces slash commands after every load/reload/unload
 - Updated .service command; moved to separate module (service.py) and changed to hybrid command (prefix and slash at once)
 - Changed .testbot .ping .random .ai .echo to hybrid commands; removed separate slash versions of these commands
-- Updating structure of Admin only commands - in progress
+- Moved AI command and related functions/variables to separate module (ai.py)
+- Updating commands structure - in progress
 - Moving most of the commands to hybrid commands (supporting prefix and slash commands at once) - in progress
 - Updated .env file scheme and improved loading it
 - Updated ACL to v5.0
@@ -613,7 +614,7 @@ async def newest_update(ctx):
 - Updated Music commands; improvements and better error handling. Now no one can turn off/pause/resume music outside the VC. Updated message/error variables.
 - Updated .testbot and .testos commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
   Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
-- Updated '.manual' command
+- Updated .manual .thread commands
 - Maindir variable can be passed to cogs
 - Fixes and improvements
 
@@ -1911,8 +1912,17 @@ if (FMD in accept_value):
 
         #FileManager/Directory
 #1
-@client.command(name='cd', help="Changes directory.\nYou can go back using '.dir <return>'.")
-async def chdir(ctx, *, directory = commands.parameter(description="- Directory name or path.")):
+@client.hybrid_command(
+    name='cd', 
+    help="Changes directory.\nYou can go back using '.dir <return>'."
+)
+@app_commands.describe(
+    directory="- Directory name or path."
+)
+async def chdir(
+    ctx, *, 
+    directory = commands.parameter(description="Directory name or path.")
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
         return
@@ -1923,9 +1933,19 @@ async def chdir(ctx, *, directory = commands.parameter(description="- Directory 
     except:
         await ctx.send("You can't go to this directory; make it or enter existing one")
 
+
 #2
-@client.command(name='dir', help="Directory commands\n.dir return  -> Go back to main dir.\n.dir check   -> Check where you are.\n.dir list    -> List of files and directories in your current dir.\n.dir listall -> Same but easier to read.")
-async def dir(ctx, *, mode = commands.parameter(default=None, description="- { return | check | list | listall }")):
+@client.hybrid_command(
+    name='dir', 
+    help="Directory commands.\n.dir return  -> Go back to main dir.\n.dir check   -> Check where you are.\n.dir list    -> List of files and directories in your current dir.\n.dir listall -> Same but easier to read."
+)
+@app_commands.describe(
+    mode="{ return | check | list | listall }"
+)
+async def dir(
+    ctx, *, 
+    mode = commands.parameter(description="{ return | check | list | listall }", default=None)
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
         return
@@ -1946,14 +1966,23 @@ async def dir(ctx, *, mode = commands.parameter(default=None, description="- { r
         files_dir = '\n'.join(listdir)
         await ctx.send(f"Files in **{os.getcwd()}**:\n{files_dir}")
 
+
 #3
-@client.command(name='file', help="Manage/open/create files and directories.\n.file open   <filename> -> Sends selected file (REMEMBER to add extension - .py/.png/etc.).\n.file mkdir  <dir_name> -> Create directory (folder).\n.file size   <filename> -> Check size of selected file.\n.file create <filename> [content] -> Create file with content (like .touch command).")
+@client.hybrid_command(
+    name='file', 
+    help="Manage/open/create files and directories.\n.file open   <filename> -> Sends selected file (REMEMBER to add extension - .py/.png/etc.).\n.file mkdir  <dir_name> -> Create directory (folder).\n.file size   <filename> -> Check size of selected file.\n.file create <filename> [content] -> Create file with content (like .touch command)."
+)
+@app_commands.describe(
+    mode     = "{ open | mkdir | size | create }",
+    filename = "Name of the file or complete path.",
+    value    = "The content you want to write while creating a file."
+)
 async def file(
     ctx, 
-    mode        = commands.parameter(default=None, description="- { open | mkdir | size | create }"), 
-    filename    = commands.parameter(default=None, description="- Name of the file or complete path."), 
- *, value       = commands.parameter(default=None, description="- The content you want to write while creating a file.")
-    ):
+    mode     = commands.parameter(description="{ open | mkdir | size | create }", default=None), 
+    filename = commands.parameter(description="- Name of the file or complete path.", default=None), 
+ *, value    = commands.parameter(description="- The content you want to write while creating a file.", default=None)
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
         return
@@ -2039,13 +2068,21 @@ async def file(
     else:#else
         await ctx.send("Incorrect mode selected.\nSee '.help file' for more information.")
 
+
 #4
-@client.command(name='touch', help="Create files with selected extension and content.\n.touch <filename> [content]")
+@client.hybrid_command(
+    name='touch', 
+    help="Create files with selected extension and content.\n.touch <filename> [content]"
+)
+@app_commands.describe(
+    filename = "Filename or complete path to file.",
+    content  = "File content you want to write."
+)
 async def makefile(
     ctx, 
-    filename = commands.parameter(default=None, description="- Filename or complete path to file."), 
- *, content  = commands.parameter(default=None, description="- File content you want to write.")
-    ):
+    filename = commands.parameter(description="- Filename or complete path to file.", default=None), 
+ *, content  = commands.parameter(description="- File content you want to write.", default=None)
+):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
         return
@@ -2081,12 +2118,25 @@ async def makefile(
 
         #Other
 #1
-@client.command(name='thread', help="Create server threads\n.thread {name} {reason}")
-async def thread(ctx, name, *, reason=None):
+@client.hybrid_command(
+    name='thread', 
+    help="Create server threads.\n.thread <name> [slowmode] [reason]"
+)
+@app_commands.describe(
+    name         = "Name of a thread.",
+    slowmode     = "Slowmode delay (seconds).",
+    reason       = "Reason why you're creating a thread."
+)
+async def thread(
+    ctx, 
+    name         = commands.parameter(description="- Name of a thread."), 
+    slowmode     = commands.parameter(description="- Slowmode delay (seconds).", default=int(0)),
+ *, reason       = commands.parameter(description="- Reason why you're creating a thread.", default=None)
+):
     try:
         channel = ctx.channel
-        await channel.create_thread(name=name, auto_archive_duration=60, slowmode_delay=None, reason=reason)
-        await ctx.send(f"Created new thread [{name}]")
+        await channel.create_thread(name=name, auto_archive_duration=60, slowmode_delay=slowmode, reason=reason)
+        await ctx.send(f"Created new thread [{name}].")
         
         message = f"Information[Threads]: Created new thread [{name}] on {channel}. Reason: {reason}"
         printMessage(message)
@@ -2125,10 +2175,12 @@ Serv3
     -Link:
 ```""")
 
+
 #2
 @client.command(name='dscserv', help="Show link to Discord Server")
 async def dscserv(ctx):
     await ctx.send(os.getenv('dscserv_link'))
+
 
 #3
 @client.command(name='addbot', help="Send invite link to add Bot to other Servers")
@@ -2140,6 +2192,7 @@ async def addbot(ctx):
             await ctx.send(f"Something went wrong.\nException: {err}")
         else:
             await ctx.send("Something went wrong.")
+
 
 #4
 @client.command(name='yt', help="Sends link to YouTube channels\ntest1\ntest2")
@@ -2276,6 +2329,7 @@ async def portal(ctx, mode=None, channel1=None, channel2=None):
             await ctx.reply("Wrong mode selected or incomplete command.\nSee .help portal for more info.")
     else:
         await ctx.send(not_allowed)
+
 
 #2 - send message
 @client.command(name='psend', help="Send message to another channel.")
