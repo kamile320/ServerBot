@@ -16,7 +16,6 @@ servicename = "ServerBot"
 maindir = os.path.dirname(os.path.abspath(__file__))
 SBbytes = os.path.getsize(f'{maindir}/ServerBot.py')
 DB_PATH = f'{maindir}/Files/serverbot.db' # Database path
-ai_chat = f'{maindir}/Files/AI_chat'      # Directory where longer Gemini responses are saved
 
 #Directory for music files; If you set ForceMediaDir to True, bot will be able to use local sounds only from this dir.
 medialib = f'{maindir}/Media' 
@@ -139,8 +138,6 @@ try:
     import pyfiglet
     import platform
     import yt_dlp as youtube_dl
-    from google import genai
-    from google.genai import types
 except Exception as exc:
     if '--ignore-pip' in sys.argv:
         print(f"Error while importing libraries: {exc}\nIgnoring.. Expect unstable experience.")
@@ -164,13 +161,7 @@ try:
     ############# token/intents/etc ################
     TOKEN = os.getenv('TOKEN') or ''
     prefix = os.getenv('custom_prefix') or '.'
-    
-    ai_token = os.getenv('AI_token')
-    if ai_token == '': ai_token = None
-
-    admin_usr = os.getenv('admin_usr')
-    ai_model = f"{os.getenv('AI_model')}" or 'gemini-2.5-flash'
-    ai_client = genai.Client(api_key=f"{ai_token}")
+    admin_usr = os.getenv('admin_usr') or ''
     extendedErrMess = str(os.getenv('extendedErrMess')).lower()
     JLS = str(os.getenv('JoinLeaveSounds')).lower()
     FMD = str(os.getenv('ForceMediaDir')).lower()
@@ -188,6 +179,8 @@ status = ['Windows 98 SE', 'Minesweeper', f'{platform.system()} {platform.releas
 choice = random.choice(status)
 client = commands.Bot(command_prefix=prefix, intents=intents, activity=discord.Game(name=choice))
 client.maindir = maindir
+client.version = ver
+client.name = displayname
 accept_value = ['true', 'enabled', 'ena', 'yes', 'y', '1', 1, True]
 start_time = datetime.datetime.now()
 
@@ -472,64 +465,8 @@ async def userbanner(
         await ctx.send("Incomplete command.\nType text to convert to banner.")
 
 
+
 #4
-@client.hybrid_command(
-    name='ai', 
-    help=f"Talk with AI. Uses {ai_model} model."
-)
-@app_commands.describe(
-    question='Prompt/question for AI.'
-)
-async def ai(
-    ctx, *, 
-    question = commands.parameter(description="Your prompt/question.", default=None)
-):
-    await ctx.defer()
-    if ai_token is None:
-        await ctx.reply("AI token not found. Enter valid Gemini API token in the '.env' file to use this command.")
-        return
-    if question is None:
-        await ctx.reply("Incomplete command.\nType your question after command.")
-        return
-    try:
-        response = ai_client.models.generate_content(
-            model=f"{ai_model}", 
-            contents=f"{question}",
-            config=types.GenerateContentConfig(
-                system_instruction=[f'{os.getenv("instructions")}', f'You are a {displayname} Discord Bot based on your language model ({ai_model}) and ServerBot v{ver} from GitHub project (https://github.com/kamile320/serverbot).'],
-                tools=[
-                    types.Tool(
-                        google_search=types.GoogleSearch()
-                    )
-                ]
-            )
-        )
-        message = response.text
-        if message is None:
-            await ctx.send("AI couldn't answered for that question; returned None.\nMaybe it cannot find information.")
-            return
-        if extendedErrMess in accept_value:
-            length = f"Information[AI]: Length of the bot's response is {len(message)}."
-            printMessage(length)
-            logMessage(length)
-        if len(message) <= 2000:
-            await ctx.reply(message)
-        else:
-            if os.path.exists(ai_chat) == False:
-                os.makedirs(ai_chat)
-            name = f"ai_response_{datetime.datetime.now().strftime('%d.%m.%Y_%H-%M-%S')}.txt"
-            with open(f"{ai_chat}/{name}", 'w', encoding='utf-8') as file:
-                file.write(message)
-            await ctx.reply(file=discord.File(f"{ai_chat}/{name}"))
-    except Exception as err:
-        await ctx.reply(f"Something went wrong, possible cause:\n{err}")
-        
-        error_message = f"DiscordCommandException[AI]: {err}"
-        printMessage(error_message)
-        logMessage(error_message)
-
-
-#5
 @client.hybrid_command(
     name='badge', 
     help="Shows user badges. Usage: .badge @user"
@@ -1103,13 +1040,13 @@ Available modules:\n- {br.join(listdir)}""")
             return
             
         await sync_cmd()
-        await ctx.reply(f"{name} module {opt}.")
-        message = f"Information[modules]: {name} module {opt}."
+        await ctx.reply(f"Module {name} {opt}.")
+        message = f"Information[modules]: Module {name} {opt}."
         printMessage(message)
         logMessage(message)
     except Exception as e:
         await ctx.reply(f"Failed to {mode} {name} module: {e}")
-        message = f'Information[modules]: Failed to {opt} {name} module: {e}'
+        message = f'Information[modules]: Failed to {mode.lower()} the {name} module: {e}'
         printMessage(message)
         logMessage(message)
 
