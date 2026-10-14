@@ -17,12 +17,12 @@ maindir = os.path.dirname(os.path.abspath(__file__))
 SBbytes = os.path.getsize(f'{maindir}/ServerBot.py')
 DB_PATH = f'{maindir}/Files/serverbot.db' # Database path
 
-#Directory for music files; If you set ForceMediaDir to True, bot will be able to use local sounds only from this dir.
+# Directory for music files; If you set ForceMediaDir to True, bot will be able to use local sounds only from this dir.
 medialib = f'{maindir}/Media' 
 
-#List of modules/cogs you want to load at start; cogs from subdirectories (like 'modules/custom') you have to type like 'subdirName.cogName' - WITHOUT .py
-#If LoadAllModules is True, this list will nothing do; bot will load every cog from 'modules' directory (not from subdirs!)
-#If you use cogs from 'modules' directory or subdirectories and you want to load them all on start, type here all your modules and set LAM to False
+# List of modules/cogs you want to load at start; cogs from subdirectories (like 'modules/custom') you have to type like 'subdirName.cogName' - WITHOUT .py
+# If LoadAllModules is True, this list will nothing do; bot will load every cog from 'modules' directory (not from subdirs!)
+# If you use cogs from 'modules' directory or subdirectories and you want to load them all on start, type here all your modules and set LAM to False
 loadList = [] # ['cog1', 'custom.cog2'] <- example; custom is the name of a directory inside 'modules' dir
 
 
@@ -323,8 +323,8 @@ async def on_ready():
     print(f'Logged as {client.user}')
     print(f'Welcome in ServerBot v{ver}')
     
-    #Load_cog_modules_on_ready
-    #   Load all built-in modules from 'modules' directory; cogs from subdirectories you have to load manually, or add to loading list as 'subdirName.cogName'
+    # Load_cog_modules_on_ready
+    #    Load all built-in modules from 'modules' directory; cogs from subdirectories you have to load manually, or add to loading list as 'subdirName.cogName'
     if LAM in accept_value:
         for i in os.listdir(f'{maindir}/modules'):
             try:
@@ -463,7 +463,6 @@ async def userbanner(
         await ctx.send(f'```{userbanner}```')
     else:
         await ctx.send("Incomplete command.\nType text to convert to banner.")
-
 
 
 #4
@@ -616,6 +615,7 @@ async def newest_update(ctx):
   Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
 - Updated .manual .thread commands
 - Maindir variable can be passed to cogs
+- Moved Links_and_Servers, Test_Commands to 'misc.py' module; changed them to hybrid commands and added small improvements. 
 - Fixes and improvements
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
@@ -2123,15 +2123,15 @@ async def makefile(
     help="Create server threads.\n.thread <name> [slowmode] [reason]"
 )
 @app_commands.describe(
-    name         = "Name of a thread.",
-    slowmode     = "Slowmode delay (seconds).",
-    reason       = "Reason why you're creating a thread."
+    name     = "Name of a thread.",
+    slowmode = "Slowmode delay (seconds).",
+    reason   = "Reason why you're creating a thread."
 )
 async def thread(
     ctx, 
-    name         = commands.parameter(description="- Name of a thread."), 
-    slowmode     = commands.parameter(description="- Slowmode delay (seconds).", default=int(0)),
- *, reason       = commands.parameter(description="- Reason why you're creating a thread.", default=None)
+    name     = commands.parameter(description="- Name of a thread."), 
+    slowmode = commands.parameter(description="- Slowmode delay (seconds).", default=int(0)),
+ *, reason   = commands.parameter(description="- Reason why you're creating a thread.", default=None)
 ):
     try:
         channel = ctx.channel
@@ -2148,64 +2148,6 @@ async def thread(
             await ctx.send(thread_error)
         #Other-END
  
-
-
-        #Links_and_Servers
-#1
-@client.command(name='mcservs', help="Shows Addresses to Minecraft Servers\nYou need to enter your own addresses")
-async def mcservs(ctx):
-
-    await ctx.send(f"""
-```
-====Minecraft Servers====
-    <<Java Edition>>
-Serv1
-    -Ver:
-    -Addresss:
-
-Serv2
-    -Ver:
-    -Address:
-                   
-    <<Bedrock Edition>>
-Serv3
-    -Ver:
-    -Address:
-    -Port:
-    -Link:
-```""")
-
-
-#2
-@client.command(name='dscserv', help="Show link to Discord Server")
-async def dscserv(ctx):
-    await ctx.send(os.getenv('dscserv_link'))
-
-
-#3
-@client.command(name='addbot', help="Send invite link to add Bot to other Servers")
-async def addbot(ctx):
-    try:
-        await ctx.reply(os.getenv('addBot'))
-    except Exception as err:
-        if extendedErrMess in accept_value:
-            await ctx.send(f"Something went wrong.\nException: {err}")
-        else:
-            await ctx.send("Something went wrong.")
-
-
-#4
-@client.command(name='yt', help="Sends link to YouTube channels\ntest1\ntest2")
-async def yt(ctx, YTname):
-    # You can add more if/elif's as you need
-    if YTname == 'test1':
-        await ctx.send(f'test1') # Replace test1 with link to YouTube channel
-    elif YTname == 'test2':
-        await ctx.send(f'test2')
-    else:
-        await ctx.send("Wrong name")
-        #Links_and_Servers-END
-
 
 
         #Portal
@@ -2365,22 +2307,6 @@ async def portal_send(ctx, *, mess):
     except Exception as err:
         await ctx.reply(f"Error while sending message: {err}")
         #Portal-END
-
-
-
-        #Test_Commands
-#1 - Old test command to check if bot responds. 
-#@client.command(name='test', help="test", tts=True)
-#async def test(ctx):
-#    await ctx.send(f'test {ctx.author.mention}')
-
-#2 - Would you like to have 9999+ unread messages? Do you love spam and discord notifications? Then this command is for you!  
-#@client.command(name='ServerKiller', help="Don't use this")
-#async def kill(ctx):
-#    while True:
-#        await ctx.send('@everyone')
-
-        #Test_Commands-END
 
 
 
