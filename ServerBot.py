@@ -615,7 +615,8 @@ async def newest_update(ctx):
   Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
 - Updated .manual .thread commands
 - Maindir variable can be passed to cogs
-- Moved Links_and_Servers, Test_Commands to 'misc.py' module; changed them to hybrid commands and added small improvements. 
+- Moved Links_and_Servers, Test_Commands to 'misc.py' module; changed them to hybrid commands and added small improvements.
+- Updated .portal and .psend commands to hybrid commands; small improvements in descriptions.
 - Fixes and improvements
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
@@ -2151,131 +2152,157 @@ async def thread(
 
 
         #Portal
-#1 - link channels
-@client.command(name='portal', help="Manage connections between channels. Portal creates connection between two channels, allowing to communicate between them. Bot will send message to other channel after using .psend command in one of connected channels.\n.portal create {id1} {id2} -> creates connection\n.portal remove {id} -> removes connection that contains selected channel ID.\n.portal search {id} -> search for connection with selected channel ID\n.portal show -> saves database with all connections in tempDB.txt file")
-async def portal(ctx, mode=None, channel1=None, channel2=None):
-    if str(ctx.message.author.id) in admin_usr:
-        if mode is None:
-            await ctx.reply("Incomplete command. See '.help portal' for more information.")
-            return
-
-        try:
-            channel1 = int(channel1) if channel1 is not None else None
-            channel2 = int(channel2) if channel2 is not None else None
-        except:
-            await ctx.reply("Please enter valid channel IDs")
-            return
-
-        #Create database if not exist
-        def check_portal_db():
-            if os.path.exists(DB_PATH) == True:
-                if extendedErrMess in accept_value:
-                    print("Information[portal/create]: Database found.")
-
-                #CREATE TABLE
-                cur = SB_DB.cursor()
-                cur.execute("""CREATE TABLE IF NOT EXISTS portal(
-                            id integer not null primary key AUTOINCREMENT, 
-                            channel1 integer unique not null, 
-                            channel2 integer unique not null)""")
-                SB_DB.commit()
-            else:
-                print("DATABASE NOT FOUND! Restart bot to create a new one!")
-
-        #Create connection
-        def portal_connect(c1, c2):
-            cur = SB_DB.cursor()
-            #SELECT
-            cur.execute('SELECT 1 FROM portal WHERE channel1 IN (?, ?) OR channel2 IN (?, ?)', (c1, c2, c1, c2))
-            if cur.fetchone() is not None:
-                return False
-            else:
-                #INSERT
-                cur.execute(f"INSERT INTO portal (channel1, channel2) VALUES (?, ?)", (c1, c2))
-                SB_DB.commit()
-                return True
-
-        #Remove connection
-        def portal_disconnect(c1):
-            cur = SB_DB.cursor()
-            #SELECT
-            cur.execute('SELECT 1 FROM portal WHERE channel1=? OR channel2=?', (c1, c1))
-            if cur.fetchone() is not None:
-                #DELETE
-                cur.execute(f"DELETE FROM portal WHERE channel1=? OR channel2=?", (c1, c1))
-                SB_DB.commit()
-                return True
-            else:
-                return False
-
-
-        if mode == 'create':#create
-            if not client.get_channel(channel1):
-                await ctx.reply(f"Channel '{channel1}' is not accessible by bot.")
-                return
-            if not client.get_channel(channel2):
-                await ctx.reply(f"Channel '{channel2}' is not accessible by bot.")
-                return
-
-            await ctx.reply("Creating connection...")
-            try:
-                check_portal_db()
-                if portal_connect(channel1, channel2) == False:
-                    await ctx.reply("One of selected channels are already in use.")
-                else:
-                    await ctx.reply("Success!")
-            except Exception as err:
-                await ctx.reply(f"Error occurred: {err}")
-
-        elif mode == 'remove':#remove
-            await ctx.reply("Removing connection...")
-            try:
-                rm = portal_disconnect(channel1)
-                if rm is True:
-                    await ctx.reply("Success!")
-                elif rm is False:
-                    await ctx.reply("No connection found for your channel.")
-            except Exception as err:
-                await ctx.reply(f"Error occurred: {err}")
-
-        elif mode == 'search':#search
-            cur = SB_DB.cursor()
-
-            res = cur.execute(f"SELECT channel1, channel2 FROM portal WHERE channel1=? OR channel2=?", (channel1, channel1))
-            results = res.fetchall()
-
-            if results:
-                #ChannelName
-                ch1 = client.get_channel(results[0][0])
-                ch2 = client.get_channel(results[0][1])
-                #ServerName
-                ch1guild = ch1.guild.name if ch1 is not None else "DM_Unknown"
-                ch2guild = ch2.guild.name if ch2 is not None else "DM_Unknown"
-
-                await ctx.reply(f"Found connection for selected channel:\n\n//{ch1guild}/{ch1} ({results[0][0]})\n//{ch2guild}/{ch2} ({results[0][1]})")
-            else:
-                await ctx.reply("No connection found for your channel.")
-
-        elif mode == 'show':#show
-            cur = SB_DB.cursor()
-            #SELECT
-            result = cur.execute("SELECT * FROM portal")
-            #SAVE
-            with open(f"{maindir}/tempDB.txt", 'w', encoding='utf-8') as save:
-                save.write(str(result.fetchall()))
-
-            await ctx.reply("Database content saved in tempDB.txt file.")
-            await ctx.send(file=discord.File(f"{maindir}/tempDB.txt"))
-
-        else:#else
-            await ctx.reply("Wrong mode selected or incomplete command.\nSee .help portal for more info.")
-    else:
+#1 - Link Channels
+@client.hybrid_command(
+    name='portal', 
+    help="Create connections between channels to communicate between them."
+)
+@app_commands.describe(
+    mode     = "{ create | remove | search | show | about }",
+    channel1 = "Channel ID of first channel.",
+    channel2 = "Channel ID of second channel."
+)
+async def portal(
+    ctx, 
+    mode     = commands.parameter(description="- { create | remove | search | show }", default=None), 
+    channel1 = commands.parameter(description="- Channel ID of first channel.", default=None), 
+    channel2 = commands.parameter(description="- Channel ID of second channel.", default=None)
+):
+    if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
+        return
+    
+    if mode is None:
+        await ctx.reply("Incomplete command. See '.help portal' for more information.")
+        return
+    if mode == "about":
+        await ctx.reply("`.portal`\nCreate connections between channels to communicate between them. Bot will send message to other channel after using .psend command in one of connected channels.\n`.portal create {id1} {id2}` -> Create connection.\n`.portal remove {id}` -> Remove connection containing selected channel ID.\n`.portal search {id}` -> Search for connection with selected channel ID.\n`.portal show` -> Save database with all connections in tempDB.txt file.\n`.portal about` -> See this message.")
+        return
+
+    try:
+        channel1 = int(channel1) if channel1 is not None else None
+        channel2 = int(channel2) if channel2 is not None else None
+    except:
+        await ctx.reply("Please enter valid channel IDs")
+        return
+
+    #Create database if not exist
+    def check_portal_db():
+        if os.path.exists(DB_PATH) == True:
+            if extendedErrMess in accept_value:
+                print("Information[portal/create]: Database found.")
+
+            #CREATE TABLE
+            cur = SB_DB.cursor()
+            cur.execute("""CREATE TABLE IF NOT EXISTS portal(
+                        id integer not null primary key AUTOINCREMENT, 
+                        channel1 integer unique not null, 
+                        channel2 integer unique not null)""")
+            SB_DB.commit()
+        else:
+            print("DATABASE NOT FOUND! Restart bot to create a new one!")
+
+    #Create connection
+    def portal_connect(c1, c2):
+        cur = SB_DB.cursor()
+        #SELECT
+        cur.execute('SELECT 1 FROM portal WHERE channel1 IN (?, ?) OR channel2 IN (?, ?)', (c1, c2, c1, c2))
+        if cur.fetchone() is not None:
+            return False
+        else:
+            #INSERT
+            cur.execute(f"INSERT INTO portal (channel1, channel2) VALUES (?, ?)", (c1, c2))
+            SB_DB.commit()
+            return True
+
+    #Remove connection
+    def portal_disconnect(c1):
+        cur = SB_DB.cursor()
+        #SELECT
+        cur.execute('SELECT 1 FROM portal WHERE channel1=? OR channel2=?', (c1, c1))
+        if cur.fetchone() is not None:
+            #DELETE
+            cur.execute(f"DELETE FROM portal WHERE channel1=? OR channel2=?", (c1, c1))
+            SB_DB.commit()
+            return True
+        else:
+            return False
 
 
-#2 - send message
-@client.command(name='psend', help="Send message to another channel.")
-async def portal_send(ctx, *, mess):
+    if mode == 'create':#create
+        if not client.get_channel(channel1):
+            await ctx.reply(f"Channel '{channel1}' is not accessible by bot.")
+            return
+        if not client.get_channel(channel2):
+            await ctx.reply(f"Channel '{channel2}' is not accessible by bot.")
+            return
+
+        await ctx.reply("Creating connection...")
+        try:
+            check_portal_db()
+            if portal_connect(channel1, channel2) == False:
+                await ctx.reply("One of selected channels are already in use.")
+            else:
+                await ctx.reply("Success!")
+        except Exception as err:
+            await ctx.reply(f"Error occurred: {err}")
+
+    elif mode == 'remove':#remove
+        await ctx.reply("Removing connection...")
+        try:
+            rm = portal_disconnect(channel1)
+            if rm is True:
+                await ctx.reply("Success!")
+            elif rm is False:
+                await ctx.reply("No connection found for your channel.")
+        except Exception as err:
+            await ctx.reply(f"Error occurred: {err}")
+
+    elif mode == 'search':#search
+        cur = SB_DB.cursor()
+
+        res = cur.execute(f"SELECT channel1, channel2 FROM portal WHERE channel1=? OR channel2=?", (channel1, channel1))
+        results = res.fetchall()
+
+        if results:
+            #ChannelName
+            ch1 = client.get_channel(results[0][0])
+            ch2 = client.get_channel(results[0][1])
+            #ServerName
+            ch1guild = ch1.guild.name if ch1 is not None else "DM_Unknown"
+            ch2guild = ch2.guild.name if ch2 is not None else "DM_Unknown"
+
+            await ctx.reply(f"Found connection for selected channel:\n\n//{ch1guild}/{ch1} ({results[0][0]})\n//{ch2guild}/{ch2} ({results[0][1]})")
+        else:
+            await ctx.reply("No connection found for your channel.")
+
+    elif mode == 'show':#show
+        cur = SB_DB.cursor()
+        #SELECT
+        result = cur.execute("SELECT * FROM portal")
+        #SAVE
+        with open(f"{maindir}/tempDB.txt", 'w', encoding='utf-8') as save:
+            save.write(str(result.fetchall()))
+
+        await ctx.reply("Database content saved in tempDB.txt file.")
+        await ctx.send(file=discord.File(f"{maindir}/tempDB.txt"))
+
+    else:#else
+        await ctx.reply("Wrong mode selected or incomplete command.\nSee .help portal for more info.")
+
+
+#2 - Send Message
+@client.hybrid_command(
+    name='psend', 
+    help="Send message to another channel."
+)
+@app_commands.describe(
+    mess="Message to send."
+)
+async def portal_send(
+    ctx, *, 
+    mess=commands.parameter(description="- Message to send.")
+):
     cur = SB_DB.cursor()
 
     channel_in_id = ctx.channel.id
