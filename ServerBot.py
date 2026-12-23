@@ -602,7 +602,7 @@ async def newest_update(ctx):
 - Changed .testbot .ping .random .ai .echo to hybrid commands; removed separate slash versions of these commands
 - Moved AI command and related functions/variables to separate module (ai.py)
 - Updating commands structure - in progress
-- Moving most of the commands to hybrid commands (supporting prefix and slash commands at once) - in progress
+- Moving most of the commands to hybrid commands (supporting prefix and slash commands at once)
 - Updated .env file scheme and improved loading it
 - Updated ACL to v5.0
 - Updated file manager/directory commands
@@ -610,7 +610,8 @@ async def newest_update(ctx):
 - Updated template cog
 - Updated converter commands to v2.0 and moved to separate module (converters.py)
 - Added '.uptime' command
-- Updated Music commands; improvements and better error handling. Now no one can turn off/pause/resume music outside the VC. Updated message/error variables.
+- Updated Music commands; improvements and better error handling. Now no one can turn off/pause/resume music outside the VC. 
+  Updated message/error variables and fixed 'not responding' error while using slash version of music commands. 
 - Updated .testbot and .testos commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
   Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
 - Updated .manual .thread commands
@@ -1536,6 +1537,7 @@ async def echo(
     help="Join Voice Channel."
 )
 async def connect(ctx):
+    await ctx.defer()
     if (ctx.author.voice):
         channel = ctx.message.author.voice.channel
         vc_conn = ctx.guild.voice_client
@@ -1581,6 +1583,7 @@ async def connect_error(ctx, error):
     help="Leave Voice Channel."
 )
 async def disconnect(ctx):
+    await ctx.defer()
     if (ctx.voice_client):
         if ctx.message.author.voice: 
             channel = ctx.message.author.voice.channel
@@ -1629,6 +1632,7 @@ async def play(
     ctx, *, 
     name = commands.parameter(description="Filename or path to file.")
 ):
+    await ctx.defer()
     try:
         #Joining
         try:
@@ -1707,6 +1711,7 @@ async def ytplay(
     type  = commands.parameter(description="{ URL | search }"), *, 
     value = commands.parameter(description="{ URL | Title to search }")
 ):
+    await ctx.defer()
     try:
         #Joining
         try:
@@ -1727,7 +1732,7 @@ async def ytplay(
                 logMessage(message)
 
         #URL Playing
-        if type == 'url':
+        if type.lower() == 'url':
             try:
                 loop = asyncio.get_event_loop()
                 data = await loop.run_in_executor(None, lambda: ytdl.extract_info(value, download=False))
@@ -1740,7 +1745,7 @@ async def ytplay(
                 await ctx.reply("Can't play music.\nSource exist?")
         
         #Phrase Playing
-        elif type == 'search':
+        elif type.lower() == 'search':
             try:
                 search_results = ytdl_search.extract_info(f"ytsearch:{value}", download=False)
                 for entry in search_results['entries']:
@@ -1784,6 +1789,7 @@ async def ytsearch(
     ctx, *, 
     search = commands.parameter(description="Title of YouTube video.")
 ):
+    await ctx.defer()
     try:
         search_results = ytdl_search.extract_info(f"ytsearch:{search}", download=False)
         for entry in search_results['entries']:
@@ -1820,6 +1826,9 @@ async def stop(ctx):
     if user.channel.id == voice.channel.id:
         if voice.is_playing():
             voice.stop()
+            if ctx.interaction:
+                await ctx.reply("Stopped.", ephemeral=True)
+
         else:
             await ctx.reply(VC_not_playing)
     else:
@@ -1845,8 +1854,14 @@ async def pause(ctx):
     if user.channel.id == voice.channel.id:
         if voice.is_playing():
             voice.pause()
+            if ctx.interaction:
+                await ctx.reply("Paused.", ephemeral=True)
+
         elif voice.is_paused():
             voice.resume()
+            if ctx.interaction:
+                await ctx.reply("Resumed.", ephemeral=True)
+        
         else:
             await ctx.reply(VC_not_playing)
     else:
@@ -1872,8 +1887,12 @@ async def resume(ctx):
     if user.channel.id == voice.channel.id:
         if voice.is_paused():
             voice.resume()
+            if ctx.interaction:
+                await ctx.reply("Resumed.", ephemeral=True)
+
         elif voice.is_playing():
             await ctx.send(VC_is_playing)
+
         else:
             await ctx.reply(VC_not_playing)
     else:
@@ -1883,9 +1902,10 @@ async def resume(ctx):
 #9 - waiting
 @client.hybrid_command(
     name='waiting', 
-    help="Say everyone that you're waiting!"
+    help="Say to everyone that you're waiting!"
 )
 async def wait(ctx):
+    await ctx.defer()
     try:
         voice = ctx.guild.voice_client
         source = FFmpegPCMAudio(f'{maindir}/Media/Team Fortress 2 Upgrade Station.ogg')
