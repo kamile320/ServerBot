@@ -596,29 +596,30 @@ async def newest_update(ctx):
     await ctx.send(f"""
 [ServerBot v{ver}]
     Changelog:
-- Enhanced pingip: added count parameter, OS detection and better error handling; changed to hybrid command
-- Updated .module command - now synces slash commands after every load/reload/unload
-- Updated .service command; moved to separate module (service.py) and changed to hybrid command (prefix and slash at once)
-- Changed .testbot .ping .random .ai .echo to hybrid commands; removed separate slash versions of these commands
-- Moved AI command and related functions/variables to separate module (ai.py)
-- Updating commands structure - in progress
-- Moving most of the commands to hybrid commands (supporting prefix and slash commands at once)
-- Updated .env file scheme and improved loading it
-- Updated ACL to v5.0
-- Updated file manager/directory commands
-- Removed old unused/useless commands
-- Updated template cog
-- Updated converter commands to v2.0 and moved to separate module (converters.py)
-- Added '.uptime' command
+- Updated every command into hybrid command (supporting prefix and slash at once); ACL hasn't implemented hybrid commands yet. 
+  Commands `ShutDown`, `bash` does not support hybrid commands.
+- Enhanced `pingip`: added count parameter, OS detection and better error handling.
+- Updated `module` command - now syncs slash commands after every load/reload/unload.
+- Updated `service` command; moved to separate module (`service.py`).
+- Removed separate slash versions of commands: `testbot`, `ping`, `random`, `ai`, `echo`.
+- Moved AI command and related functions/variables to separate module (`ai.py`).
+- Updated commands structure.
+- Updated `.env` file scheme and improved loading it.
+- Updated ACL to v5.0.
+- Updated file manager/directory commands.
+- Removed old unused/useless commands.
+- Updated template cog.
+- Updated converter commands to v2.0 and moved to separate module (`converters.py`).
+- Added `uptime` command.
 - Updated Music commands; improvements and better error handling. Now no one can turn off/pause/resume music outside the VC. 
-  Updated message/error variables and fixed 'not responding' error while using slash version of music commands. 
-- Updated .testbot and .testos commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
-  Additionally, '.testos' now reads Name, Version and Codename of the OS from os-release file (if exists; Linux-only).
-- Updated .manual .thread commands
-- Maindir variable can be passed to cogs
-- Moved Links_and_Servers, Test_Commands to 'misc.py' module; changed them to hybrid commands and added small improvements.
-- Updated .portal and .psend commands to hybrid commands; small improvements in descriptions.
-- Fixes and improvements
+  Updated message/error variables and fixed 'not responding' error while using slash version of music commands.
+- Updated `testbot` and `testos` commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
+  Additionally, `testos` now reads Name, Version and Codename of the OS from `os-release` file (if exists; Linux-only).
+- Updated `manual`, `thread` commands.
+- The `maindir` variable can be passed to cogs.
+- Moved commands from `Links_and_Servers`, `Test_Commands` categories to `misc.py` module and added small improvements.
+- Updated `portal` and `psend` commands; small improvements in descriptions.
+- Other small fixes and improvements.
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
 """)
