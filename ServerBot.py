@@ -297,13 +297,13 @@ file_large                  = "Error: File too large"
 dir_error                   = "Error: Directory not found"
 create_dir_fail             = "Error: Can't create directory."
 create_file_fail            = "Error: Can't create file."
-file_incomplete_cmd         = "Incomplete command. Usage: .file { open | mkdir | size | create } <filename> [content]"
-touch_incomplete_cmd        = "Incomplete command. Usage: .touch <filename> [content]"
+file_incomplete_cmd         = "Incomplete command. Usage: `.file { open | mkdir | size | create } <filename> [content]`"
+touch_incomplete_cmd        = "Incomplete command. Usage: `.touch <filename> [content]`"
 chksize_error               = "Error occurred while checking file size."
 copiedlog                   = f"Information[ServerLog]: Copied Log to {maindir}/Files"
 thread_error                = "Something went wrong. Try to type: `.thread <name> [slowmode] [reason]`"
 not_allowed                 = "You're not allowed to use this command."
-SBservice                   = "Run post installation commands to enable ServerBot.service to start with system startup:\nsudo chmod 775 -R /BotDirectory/*\nsudo systemctl enable ServerBot -> Enables automatic startup\nsudo systemctl start ServerBot -> Optional (turns on Service)\nsudo systemctl daemon-reload -> if you're running this command second time\nREMEBER about Reading/Executing permissions for others!"
+SBservice                   = "Run post installation commands to enable ServerBot.service to start with system startup:\n`sudo chmod 775 -R /BotDirectory/*`\n`sudo systemctl enable ServerBot` -> Enables automatic startup\n`sudo systemctl start ServerBot` -> Optional (turns on Service)\n`sudo systemctl daemon-reload` -> if you're running this command second time\nREMEBER about Reading/Executing permissions for others!"
 badsite                     = "Something went wrong.\nHave you typed the correct address?\n..Or maybe the website just doesn't exist?"
 random_err                  = "Something went wrong. Have you typed correct min/max values?"
 VC_already_connected        = "Already connected to Voice Channel."
@@ -314,6 +314,7 @@ VC_leave_error              = "How can I leave, when I'm not in VC?"
 VC_is_playing               = "Music is playing right now."
 VC_not_playing              = "Music is not playing right now."
 VC_ffmpeg_error             = "FFmpeg is not installed or File not found."
+badge_error                 = "Incorrect user or incomplete command. Usage: `.badge @user`"
 
 
 
@@ -475,14 +476,17 @@ async def userbanner(
 )
 async def badge(
     ctx, 
-    member: discord.Member = commands.parameter(description="Mention user to check badges.")
+    member: discord.Member = commands.parameter(description="Mention user to check badges.", default=None)
 ):
     try:
+        if member is None:
+            await ctx.reply(badge_error)
+            return
         user_flags = member.public_flags.all()
         badges = [flag.name for flag in user_flags]
         await ctx.send(f'{member} has the following badges: {", ".join(badges)}')
     except:
-        await ctx.reply("Incorrect user or incomplete command. Use '.badge @user'")
+        await ctx.reply(badge_error)
         #Random/Fun-END
 
 
@@ -615,10 +619,11 @@ async def newest_update(ctx):
   Updated message/error variables and fixed 'not responding' error while using slash version of music commands.
 - Updated `testbot` and `testos` commands - now you can see used CPU (%) and RAM (MB) by discord bot, and total (%) usage of CPU and RAM as before. 
   Additionally, `testos` now reads Name, Version and Codename of the OS from `os-release` file (if exists; Linux-only).
-- Updated `manual`, `thread` commands.
+- Updated `manual`, `thread`, `badge` commands.
 - The `maindir` variable can be passed to cogs.
 - Moved commands from `Links_and_Servers`, `Test_Commands` categories to `misc.py` module and added small improvements.
 - Updated `portal` and `psend` commands; small improvements in descriptions.
+- Fixed `db` command; improved error handling, default parameters and functionality of `setnickname` mode.
 - Other small fixes and improvements.
 
 To see older releases, read 'updates.txt' in the 'Files' directory.
@@ -1023,7 +1028,7 @@ Available modules:\n- {br.join(listdir)}""")
         return
         
     if mode is None: # If user executed command without selecting mode
-        await ctx.reply("Incomplete command. Select mode [load/unload/reload/list].\nSee '.help module' for more information.")
+        await ctx.reply("Incomplete command. Select mode `{ load | unload | reload | list }`.\nSee `.help module` for more information.")
         return
     if name is None: # If user executed command without typing name
         await ctx.reply("Incomplete command. Enter module name.")
@@ -1040,7 +1045,7 @@ Available modules:\n- {br.join(listdir)}""")
             opt = 'reloaded'
             await client.reload_extension(f'modules.{name}')
         else:
-            await ctx.reply("Incorrect mode selected. Use '.help module' for more information.")
+            await ctx.reply("Incorrect mode selected. Use `.help module` for more information.")
             return
             
         await sync_cmd()
@@ -1088,12 +1093,16 @@ async def sync(ctx):
 )
 async def db(
     ctx, 
-    mode     = commands.parameter(description="{ register | remove | op | deop | select | setnickname }"), 
-    user     = commands.parameter(description="UserID"), *, 
+    mode     = commands.parameter(description="{ register | remove | op | deop | select | setnickname }", default=None), 
+    user     = commands.parameter(description="UserID", default=None), *, 
     nickname = commands.parameter(description="Nickname (optional)", default=None)
 ):
     if str(ctx.message.author.id) not in admin_usr:
         await ctx.send(not_allowed)
+        return
+
+    if mode is None or user is None:
+        await ctx.reply("Incomplete command. See `.help db` for more information.")
         return
     
     cur = SB_DB.cursor()
@@ -1161,21 +1170,23 @@ async def db(
 
     elif mode == 'setnickname':
         try:
+            username = user
             if nickname is None:
-                nickname = ctx.message.author.id
+                username = ctx.message.author.id
+                nickname = user or ctx.message.author.name
             #UPDATE
-            cur.execute(f"UPDATE users SET username=? WHERE discord_id=?", (user, nickname,))
+            cur.execute(f"UPDATE users SET username=? WHERE discord_id=?", (nickname, username,))
             SB_DB.commit()
 
             #SELECT
-            res = cur.execute(f"SELECT username, discord_id FROM users WHERE discord_id=?", (nickname,))
+            res = cur.execute(f"SELECT username, discord_id FROM users WHERE discord_id=?", (username,))
 
-            await ctx.reply(f"Updated nickname of <@{nickname}> in the database.\n{res.fetchall()}")
+            await ctx.reply(f"Updated nickname of <@{username}> in the database.\n{res.fetchall()}")
         except Exception as err:
             await ctx.reply(f"Error: {err}")
 
     else:
-        await ctx.reply("Wrong mode selected. Use '.help db' for help.")
+        await ctx.reply("Wrong mode selected. Use `.help db` for help.")
 
 
 #2
@@ -1279,7 +1290,7 @@ async def disk(ctx):
         try:
             await ctx.send(f"```{subprocess.getoutput(['df -h'])}```")
         except:
-            await ctx.send('Something went wrong\nDo you use Linux?')
+            await ctx.send('Something went wrong. Do you use Linux?')
     else:
         await ctx.send(not_allowed)
 
@@ -1773,7 +1784,7 @@ async def ytplay(
             except Exception as exc:
                 await ctx.reply(f"Can't play music.\nSource exist?\nPossible cause: {exc}")
         else:
-            await ctx.reply("Wrong mode. Type '.ytplay url/search link/phrase'")
+            await ctx.reply("Wrong mode. Type: `.ytplay { url | search } { link | phrase }`.")
     except:
         await ctx.reply(VC_usr_not_connected)
 
@@ -2035,7 +2046,7 @@ async def file(
                 
             os.makedirs(filename)
                 
-            await ctx.send("Created new directory.\nUse '.dir list' to check this")
+            await ctx.send("Created new directory.\nUse `.dir list` to check this")
             printMessage(message)
             logMessage(message)
         except Exception as err:
@@ -2063,8 +2074,8 @@ async def file(
             return
         try:
             directory = os.getcwd()
-            response = f"Created '{filename}'.\nUse '.file open {filename}' to see content."
-            response_empty = "Created new empty file.\nUse '.dir list' to check this"
+            response = f"Created '{filename}'.\nUse `.file open {filename}` to see content."
+            response_empty = "Created new empty file.\nUse `.dir list` to check this"
             message = f"Information[FileManager]: Created file {filename}, in directory {directory}.\nContent: {value}"
 
             if value is not None:    
@@ -2088,7 +2099,7 @@ async def file(
                 await ctx.send(create_file_fail)
 
     else:#else
-        await ctx.send("Incorrect mode selected.\nSee '.help file' for more information.")
+        await ctx.send("Incorrect mode selected.\nSee `.help file` for more information.")
 
 
 #4
@@ -2194,7 +2205,7 @@ async def portal(
         return
     
     if mode is None:
-        await ctx.reply("Incomplete command. See '.help portal' for more information.")
+        await ctx.reply("Incomplete command. See `.help portal` for more information.")
         return
     if mode == "about":
         await ctx.reply("`.portal`\nCreate connections between channels to communicate between them. Bot will send message to other channel after using .psend command in one of connected channels.\n`.portal create {id1} {id2}` -> Create connection.\n`.portal remove {id}` -> Remove connection containing selected channel ID.\n`.portal search {id}` -> Search for connection with selected channel ID.\n`.portal show` -> Save database with all connections in tempDB.txt file.\n`.portal about` -> See this message.")
@@ -2309,7 +2320,7 @@ async def portal(
         await ctx.send(file=discord.File(f"{maindir}/tempDB.txt"))
 
     else:#else
-        await ctx.reply("Wrong mode selected or incomplete command.\nSee .help portal for more info.")
+        await ctx.reply("Wrong mode selected or incomplete command.\nSee `.help portal` for more info.")
 
 
 #2 - Send Message

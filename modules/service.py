@@ -103,7 +103,7 @@ about           -> See this message
     @service_cmd.error
     async def service_cmd_error(self, ctx, error):
         if isinstance(error, commands.MissingRequiredArgument):
-            await ctx.reply("Missing argument.\nUsage: .service { list | status | status-detailed | update-env | about | [service name] }")
+            await ctx.reply("Missing argument.\nUsage: `.service { list | status | status-detailed | update-env | about | [service name] }`.")
         else:
             await ctx.reply(f'Something went wrong.\nPossible cause: {error}')
 

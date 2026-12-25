@@ -67,7 +67,7 @@ class Misc(commands.Cog):
     )
     async def yt(self, ctx, ytname = commands.parameter(description="YT channel name (you need to add entries manually).", default=None)):
         if ytname is None:
-            await ctx.send("Incomplete command. See '.help yt' for more info.")
+            await ctx.send("Incomplete command. See `.help yt` for more info.")
             return
         
         # You can add more if/elif's as you need
