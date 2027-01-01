@@ -81,39 +81,43 @@
         <h2 id="dirs">List of Files and Directories:</h2>
 
         <ol>
-            <li><b>ServerBot.py</b> - Main script file</li>
-            <li><b>setup.bat</b> - File that installs required python libraries (Windows)</li>
-            <li><b>setup.sh</b> - Operation menu: starting the bot, installing required libraries, etc. (requires installation of the "dialog" command)</li>
-            <li><b>Logs.txt</b> - File with the bot event log on the server</li>
+            <li><b>ServerBot.py</b> - Main script file.</li>
+            <li><b>setup.bat</b> - Script that installs required python libraries (Windows).</li>
+            <li><b>setup.sh</b> - Operation menu: starting the bot, installing required libraries, etc. (requires installation of the 'dialog' command).</li>
+            <li><b>Logs.txt</b> - File with the bot event log on the server.</li>
             <li><b>manualPL.html</b> - Bot Manual [PL]</li>
             <li><b>manualEN.html</b> - Bot Manual [EN]</li>
-            <li><b>Media</b> - Default directory/library for music/sound files</li>
-            <li><b>ACL</b> - User message log (after enabling <a href="#ACL">ACL</a>)</li>
-            <li><b>.env</b> - Special file for Bot Tokens</li>
-            <li><b>.venv</b> - Python Virtual Environment (After using setup.sh - option 4)</li>
-            <li><b>tempDB.txt</b> - Temporary file with database content (after using .showdb command)</li>
+            <li><b>Media</b> - Default directory/library for music/sound files.</li>
+            <li><b>.env</b> - Type here your Bot Tokens.</li>
+            <li><b>.venv</b> - Python Virtual Environment (after using setup.sh - option 4).</li>
+            <li><b>tempDB.txt</b> - Temporary file with database content (after using .showdb command).</li>
             <li>
-                <b>modules</b> - Directory with bot <a href="#modules">modules</a>
+                <b>modules</b> - Directory with bot <a href="#modules">modules</a>.
                 <ul>
-                    <li><b>ACL.py</b> - <a href="#ACL">AdvancedChannelListener</a> module</li>
-                    <li><b>template.py</b> - Example cog module</li>
+                    <li><b>ACL</b> - User message log (after enabling <a href="#ACL">ACL</a>).</li>
+                    <li><b>ACL.py</b> - <a href="#ACL">AdvancedChannelListener</a> module.</li>
+                    <li><b>ai.py</b> - <a href="#ai">AI</a> module.</li>
+                    <li><b>converters.py</b> - Module with number converting commands.</li>
+                    <li><b>misc.py</b> - Miscellaneous functions.</li>
+                    <li><b>service.py</b> - Module with systemd/systemctl-related command.</li>
+                    <li><b>template.py</b> - Example cog module.</li>
                 </ul>
             </li>
             <li>
-                <b>Files</b> - Directory with required (and not) Bot files
+                <b>Files</b> - Directory with required (and not) Bot files.
                 <ul>
-                    <li><b>favicon.ico</b> - Manual icon</li>
-                    <li><b>updates.txt</b> - List of recent updates</li>
-                    <li><b>Logs.txt</b> - Copy of Bot Logs</li>
-                    <li><b>autorun.sh</b> - After using <a href="#autostart">.mkservice</a></li>
-                    <li><b>serverbot.db</b> - SQLite3 Database</li>
-                    <li><b>systemd_add.py</b> - Systemd service creation script</li>
-                    <li>Other Files (photos, videos, etc.)</li>
-                    <li><b>setup</b> - Config Files</li>
+                    <li><b>favicon.ico</b> - Manual icon.</li>
+                    <li><b>updates.txt</b> - List of recent updates.</li>
+                    <li><b>Logs.txt</b> - Copy of Bot Logs.</li>
+                    <li><b>autorun.sh</b> - After using <a href="#autostart">mkservice</a> command.</li>
+                    <li><b>serverbot.db</b> - SQLite3 Database.</li>
+                    <li><b>systemd_add.py</b> - Systemd service creation script.</li>
+                    <li>Other Files (photos, videos, etc.).</li>
+                    <li><b>setup</b> - Config Files.</li>
                     <ul>
-                        <li><b>setuplib.sh</b> - Installer of pip3 Libraries</li>
-                        <li><b>mkvenv.sh</b> - Creates <a href="#autostart">venv</a></li>
-                        <li><b>requirements.txt</b> - List of required python libraries</li>
+                        <li><b>setuplib.sh</b> - Installer of pip3 Libraries.</li>
+                        <li><b>mkvenv.sh</b> - Creates <a href="#autostart">venv</a>.</li>
+                        <li><b>requirements.txt</b> - List of required python libraries.</li>
                     </ul>
                 </ul>
             </li>
@@ -142,28 +146,28 @@
         If something goes wrong, the Bot should let you know what the problem is<br>
         and ask for approval of the correction or it will abandon the launch/installation.<br>
         After running the script, Bot should connect with Discord and be ready to work.<br>
-        [!] You can install bot using .deb file - remember that bot will install in /usr/share/serverbot. 
+        [!] You can install bot using .deb file - remember that the bot will install in /usr/share/serverbot. 
         Use serverbot command with sudo, if you want to configure <a href="#autostart">autostart</a>.<br>
 
         <br>
 
-        The current Bot Commands can be seen using the .help command
+        The current Bot Commands can be seen using the '.help' command.
 
         <br>
 
         <h2 id="autostart">Autostart using systemd:</h2>
 
         When using the Bot, you may want it to start automatically with the operating system (Linux).<br>
-        To easily enable this, there is the .mkservice command.<br>
+        To easily enable this, there is the 'mkservice' command.<br>
         After typing the command, you must provide an additional value:<br><br>
         
-        <b>def</b> - creates default autorun.sh file in the <a href="#dirs">Files</a> directory. Works on systems based on Ubuntu <b>22.04</b> (doesn't use venv)<br><br>
+        <b>def</b> - creates default autorun.sh file in the <a href="#dirs">Files</a> directory. Works on systems based on Ubuntu <b>22.04</b> (doesn't need venv)<br><br>
 
         <b>venv</b> - sometimes when installing modules using pip3 an <i>externally managed pip</i> error may appear .<br>
         In this case, you should create a Python Virtual Environment/Venv.<br>
         If you have not created it yet, it is recommended to create it in the main Bot directory (ServerBot).<br><br>
-        Example: .mkservice venv - executing command on Discord; script of the Bot runs in main directory.<br>
-        NOTE! The bot (or rather setup.sh) is adapted to the name of a directory with a virtual environment called ".venv".<br>
+        Example: '.mkservice venv' - executing command on Discord; script of the Bot runs in main directory.<br>
+        NOTE! The bot (or rather setup.sh) is adapted to the name of a directory with a virtual environment called '.venv'.<br>
         If you manually created venv with different directory name, the bot may not start!<br>
         It is recommended to use proper options from setup.sh - It will easily install and configure everything needed.<br>
         For the autostart to work, you need to set the Bot files with read/write/execute permissions to 775 (r-x for everyone, rwx for owner and group) if those files don't already have them.<br>
@@ -173,12 +177,12 @@
 
         <b><i>How to create venv:</i></b><br>
         <ol>
-            <li>in the main bot directory, type: <b>python3 -m venv .venv</b></li>
-            <li>to activate venv: <b>source .venv/bin/activate</b> (as root)</li>
-            <li>check version and location: <b>which python</b></li>
-            <li>once you are in venv, run <b>setup.sh</b></li>
-            <li>(optional) to exit venv, type: <b>deactivate</b></li>
-            <li>or simpler - just use option 4 in <b>setup.sh</b> to run automatic install and enter to venv</li>
+            <li>In the main bot directory, type: <b>python3 -m venv .venv</b></li>
+            <li>To activate venv: <b>source .venv/bin/activate</b> (as root)</li>
+            <li>Check version and location: <b>which python</b></li>
+            <li>Once you are in venv, run <b>setup.sh</b></li>
+            <li>(optional) To exit venv, type: <b>deactivate</b></li>
+            <li>Or simpler - just use option 4 in <b>setup.sh</b> to run automatic install and enter to venv</li>
         </ol>
 
         <p>Full documentation of venv <a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">here</a>.</p>
@@ -193,7 +197,7 @@
         #ServerBot<br>
         TOKEN='discord bot token'<br>
         admin_usr = ['your discord ID']<br>
-        custom_prefix='selected bots prefix' ('.' as default)<br>
+        custom_prefix='selected bot prefix' ('.' as default)<br>
         addBot = 'invite link of Discord Bot'<br>
         <br>
         #AI<br>
@@ -203,20 +207,19 @@
         <br>
         #Music<br>
         JoinLeaveSounds = True/False - Playing sounds while joining/leaving voice channel<br>
-        ForceMediaDir = False - 'Locks' users to use sound files ONLY from music library (Media directory as default)<br>
+        ForceMediaDir = True/False - 'Lock' users to use sound files ONLY from the music library (Media directory as default)<br>
         <br>
         #Command_dscserv<br>
         dscserv_link = 'Discord server link'<br>
-        <br>
-        #Service_list<br>
-        service_monitor = True/False - enables .service command<br>
-        service_list = 'list of systemd services to monitor using Discord'<br>
         <br>
         #Modules<br>
         LoadAllModules = True/False - loads all modules from 'modules' directory<br>
         <br>
         #ExtendedErrorMessages<br>
         extendedErrMess = True/False - enables/disables extended error messages<br>
+        <br>
+        #Service_module<br>
+        service_list = 'list of systemd services to monitor using Discord'<br>
         
         <br>
 
@@ -258,17 +261,26 @@
                 If you don't want to use this - just disable it from loading at start (disabled as default).
             </li>
             <li>
-                <b>template.py</b> - Example cog module used as a template for making your own modules.
+                <a href="#ai"><b>ai.py</b></a>
             </li>
             <li>
-                <b>.service</b> - command that allows to check status of systemctl services running on your host server. Enable service_monitor and provide a list of services in the service_list in the .env file.
+                <a href="https://github.com/kamile320/Converter-discord-module"><b>converters.py</b></a> - Module with number converting commands.
+            </li>
+            <li>
+                <b>misc.py</b> - Module with miscellaneous functions.
+            </li>
+            <li>
+                <b>service.py</b> - Command that allows to check status of systemctl services running on your host server. Load it and provide a list of services in the service_list in the .env file.
+            </li>
+            <li>
+                <b>template.py</b> - Example cog module used as a template for making your own modules.
             </li>
         </ul>
 
         <br>
 
         <h2 id="ai">.ai command</h2>
-        The .ai command allows you to talk with artificial intelligence. Uses Google's Gemini API.<br>
+        The .ai command allows you to talk with Artificial Intelligence. Uses Google's Gemini API.<br>
         Get a gemini token (On the <a href="https://aistudio.google.com" target="_blank">Google AI Studio</a> page) and put token in .env file in the 'AI_token' field.<br>
         In .env file you cen set language model (gemini-2.5-flash as default) in the 'AI_model' field, and instructions for a model in a 'instructions' field.<br>
         If AI generates response longer than allowed message length on Discord, bot will save its response to file and send it as a file.<br>

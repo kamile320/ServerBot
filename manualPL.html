@@ -43,7 +43,7 @@
 
         <iframe align="right" src="https://discord.com/widget?id=1243950731954749450&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
 
-        <a href="https://github.com/kamile320/ServerBot">ServerBot</a> - Bot Discordowy rozwijany przez <b><u>Kamile320</u></b> posiadający funkcje jak:<br>
+        <a href="https://github.com/kamile320/ServerBot">ServerBot</a> - Discord Bot rozwijany przez <b><u>Kamile320</u></b> posiadający funkcje jak:<br>
         <ul>
             <li>Administracja Serwera</li>
             <li>Odtwarzanie muzyki z plików hosta i linków YouTube'a</li>
@@ -81,39 +81,43 @@
         <h2 id="dirs">Struktura Katalogowa:</h2>
 
         <ol>
-            <li><b>ServerBot.py</b> - Główny plik skryptu</li>
-            <li><b>setup.bat</b> - Plik instalujący wymagane biblioteki pythona (Windows)</li>
-            <li><b>setup.sh</b> - Menu operacyjne: uruchamianie bota, instalowanie wymaganych biblioteki itp. (wymaga zainstalowania komendy "dialog")</li>
-            <li><b>Logs.txt</b> - Plik z Dziennikiem zdarzeń bota na serwerze</li>
+            <li><b>ServerBot.py</b> - Główny plik skryptu.</li>
+            <li><b>setup.bat</b> - Skrypt instalujący wymagane biblioteki pythona (Windows).</li>
+            <li><b>setup.sh</b> - Menu operacyjne: uruchamianie bota, instalowanie wymaganych biblioteki itp. (wymaga zainstalowania komendy "dialog").</li>
+            <li><b>Logs.txt</b> - Plik z dziennikiem zdarzeń bota na serwerze.</li>
             <li><b>manualPL.html</b> - Manual Bota [PL]</li>
             <li><b>manualEN.html</b> - Manual Bota [EN]</li>
-            <li><b>Media</b> - Domyślny katalog/biblioteka plików muzycznych</li>
-            <li><b>ACL</b> - Dziennik wiadomości użytkowników (po włączeniu <a href="#ACL">ACL</a>)</li>
-            <li><b>.env</b> - Specjalny plik do przechowywania Tokenów Bota</li>
-            <li><b>.venv</b> - Wirtualne Środowisko Pythona (Po użyciu setup.sh - opcja 4)</li>
-            <li><b>tempDB.txt</b> - Plik z zawartością bazy danych (po użyciu .showdb)</li>
+            <li><b>Media</b> - Domyślny katalog/biblioteka plików muzycznych.</li>
+            <li><b>.env</b> - Tu przechowuj Tokeny Bota.</li>
+            <li><b>.venv</b> - Wirtualne Środowisko Pythona (Po użyciu setup.sh - opcja 4).</li>
+            <li><b>tempDB.txt</b> - Plik z zawartością bazy danych (po użyciu .showdb).</li>
             <li>
-                <b>modules</b> - Katalog z <a href="#modules">modułami</a> Bota
+                <b>modules</b> - Katalog z <a href="#modules">modułami</a> Bota.
                 <ul>
-                    <li><b>ACL.py</b> - Moduł <a href="#ACL">AdvancedChannelListener</a></li>
-                    <li><b>template.py</b> - Przykładowy moduł cog</li>
+                    <li><b>ACL</b> - Dziennik wiadomości użytkowników (po włączeniu <a href="#ACL">ACL</a>).</li>
+                    <li><b>ACL.py</b> - Moduł <a href="#ACL">AdvancedChannelListener.</a></li>
+                    <li><b>ai.py</b> - Moduł <a href="#ai">AI</a>.</li>
+                    <li><b>converters.py</b> - Moduł z komendami konwertującymi liczby.</li>
+                    <li><b>misc.py</b> - Różne komendy.</li>
+                    <li><b>service.py</b> - Moduł z komendą do zarzadzania systemd/systemctl.</li>
+                    <li><b>template.py</b> - Przykładowy moduł cog.</li>
                 </ul>
             </li>
             <li>
-                <b>Files</b> - Katalog z resztą plików Bota 
+                <b>Files</b> - Katalog z resztą plików Bota.
                 <ul>
-                    <li><b>favicon.ico</b> - Ikona Manuala</li>
-                    <li><b>updates.txt</b> - Plik z listą ostatnich aktualizacji</li>
-                    <li><b>Logs.txt</b> - Kopia Logów Bota</li>
-                    <li><b>autorun.sh</b> - Po użyciu <a href="#autostart">.mkservice</a></li>
-                    <li><b>serverbot.db</b> - Baza danych SQLite3</li>
-                    <li><b>systemd_add.py</b> - Skrypt do dodawania bota do startu wraz z systemem poprzez systemd</li>
-                    <li>Inne Pliki (zdjęcia, nagrania, itp.)</li>
-                    <li><b>setup</b> - Pliki konfiguracyjne</li>
+                    <li><b>favicon.ico</b> - Ikona Manuala.</li>
+                    <li><b>updates.txt</b> - Plik z listą ostatnich aktualizacji.</li>
+                    <li><b>Logs.txt</b> - Kopia Logów Bota.</li>
+                    <li><b>autorun.sh</b> - Po użyciu komendy <a href="#autostart">mkservice</a>.</li>
+                    <li><b>serverbot.db</b> - Baza danych SQLite3.</li>
+                    <li><b>systemd_add.py</b> - Skrypt do dodawania bota do startu wraz z systemem poprzez systemd.</li>
+                    <li>Inne Pliki (zdjęcia, nagrania, itp.).</li>
+                    <li><b>setup</b> - Pliki konfiguracyjne.</li>
                     <ul>
-                        <li><b>setuplib.sh</b> - Instalacja Bibliotek</li>
-                        <li><b>mkvenv.sh</b> - Utworzenie <a href="#autostart">venv</a></li>
-                        <li><b>requirement.txt</b> - Plik z listą bibliotek pythonado instalacji</li>
+                        <li><b>setuplib.sh</b> - Instalacja Bibliotek.</li>
+                        <li><b>mkvenv.sh</b> - Utworzenie <a href="#autostart">venv</a>.</li>
+                        <li><b>requirement.txt</b> - Plik z listą bibliotek pythonado instalacji.</li>
                     </ul>
                 </ul>
             </li>
@@ -147,14 +151,14 @@
 
         <br>
 
-        Aktualne Komendy Bota można zobaczyć używając komendy .help
+        Aktualne Komendy Bota można zobaczyć używając komendy 'help'.
 
         <br>
 
         <h2 id="autostart">Uruchamianie Automatyczne:</h2>
 
         Korzystając z Bota może zechcesz aby automatycznie uruchamiał się wraz z systemem operacyjnym (Linux).<br>
-        Aby to łatwo umożliwić istnieje komenda .mkservice<br>
+        Aby to łatwo umożliwić istnieje komenda 'mkservice'.<br>
         Po wpisaniu komendy trzeba podać dodatkową wartość:<br><br>
         
         <b>def</b> - tworzy domyślny plik autorun.sh w katalogu <a href="#dirs">Files</a>. Działa głównie na systemach opartych na Ubuntu <b>22.04</b> (Nie korzysta z utworzonego venv)<br><br>
@@ -162,8 +166,8 @@
         <b>venv</b> - czasem przy instalacji modułów za pomocą pip3 może wyskoczyć błąd <i>externally managed pip</i>.<br>
         W tym przypadku należy utworzyć Wirtualne Środowisko Pythona (Virtual Environment/Venv)<br>
         Jeśli jeszcze go nie utworzyłeś - rekomendowane jest utworzenie go w głównym katalogu Bota (ServerBot).<br><br>
-        Przykład: .mkservice venv - wykonujesz tę komendę na Discordzie gdy skrypt działa w głównym katalogu Bota.<br>
-        UWAGA! Bot (a raczej setup.sh) jest przystosowany do nazwy katalogu z wirtualnym środowiskiem o nazwie ".venv".<br>
+        Przykład: '.mkservice venv' - wykonujesz tę komendę na Discordzie gdy skrypt działa w głównym katalogu Bota.<br>
+        UWAGA! Bot (a raczej setup.sh) jest przystosowany do nazwy katalogu z wirtualnym środowiskiem o nazwie '.venv'.<br>
         Jeśli utworzyłeś ręcznie venv z inną nazwą katalogu, bot może się nie uruchomić!<br>
         Zalecane jest używanie odpowiednich opcji z setup.sh - Bez problemu wszystko się zainstaluje i skonfiguruje jak trzeba.<br>
         Aby autostart zadziałał, należy ustawić pliki bota z uprawnieniami odczytu/zapisu/wykonania na 775 (r-x dla wszystkich, rwx dla właściciela i grupy) jeśli nie posiadają takich uprawnień.<br>
@@ -173,12 +177,12 @@
 
         <b><i>Jak utworzyć venv:</i></b><br>
         <ol>
-            <li>znajdując się w głównym katalogu bota wpisz: <b>python3 -m venv .venv</b></li>
-            <li>aby aktywować venv: <b>source .venv/bin/activate</b> (jako root)</li>
-            <li>sprawdź wersję i lokalizację: <b>which python</b></li>
-            <li>gdy już jesteś w venv, uruchom <b>setup.sh</b></li>
-            <li>aby wyjść z venv wpisz w termianalu: <b>deactivate</b></li>
-            <li>albo prościej - użyj opcji 4 w <b>setup.sh</b></li>
+            <li>Znajdując się w głównym katalogu bota wpisz: <b>python3 -m venv .venv</b></li>
+            <li>Aby aktywować venv: <b>source .venv/bin/activate</b> (jako root)</li>
+            <li>Sprawdź wersję i lokalizację: <b>which python</b></li>
+            <li>Gdy już jesteś w venv, uruchom <b>setup.sh</b></li>
+            <li>Aby wyjść z venv wpisz w termianalu: <b>deactivate</b></li>
+            <li>Albo prościej - użyj opcji 4 w <b>setup.sh</b></li>
         </ol>
 
         <p>Pełna dokuntacja venv <a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">tutaj</a>.</p>
@@ -203,20 +207,19 @@
         <br>
         #Music<br>
         JoinLeaveSounds = True/False - Odtwarzanie dźwięku przy dołączaniu/wychodzeniu z kanału głosowego<br>
-        ForceMediaDir = False - Blokuje użytkowników do korzystania z plików muzycznych JEDYNIE z biblioteki muzycznej (domyślnie katalog 'Media')<br>
+        ForceMediaDir = True/False - Blokuje użytkowników do korzystania z plików muzycznych JEDYNIE z biblioteki muzycznej (domyślnie katalog 'Media')<br>
         <br>
         #Command_dscserv<br>
         dscserv_link = 'Link do serwera Discord'<br>
-        <br>
-        #Service_list<br>
-        service_monitor = True/False - włącza komendę .service<br>
-        service_list = 'Lista usług systemd do monitorowania poprzez discorda'<br>
         <br>
         #Modules<br>
         LoadAllModules = True/False - ładuje wszystkie moduły z katalogu 'modules'<br>
         <br>
         #ExtendedErrorMessages<br>
         extendedErrMess = True/False - włącza/wyłącza rozszerzone komunikaty błędów<br>
+        <br>
+        #Service_module<br>
+        service_list = 'Lista usług systemd do monitorowania poprzez discorda'<br>
         
         <br>
 
@@ -258,10 +261,19 @@
                 Jeśli nie zamierzasz używać tego modułu - wyłącz go z uruchamiania przy starcie (nieuwzględniony domyślnie).
             </li>
             <li>
-                <b>template.py</b> - Przykładowy moduł (cog) służący jako szablon do tworzenia własnych modułów.
+                <a href="#ai"><b>ai.py</b></a>
             </li>
             <li>
-                <b>.service</b> - komenda pozwalająca na podgląd statusu usług systemctl na serwerze hostującym bota. Włącz ją w pliku .env ustawiając service_monitor = True oraz wpisując listę usług do service_list.
+                <a href="https://github.com/kamile320/Converter-discord-module"><b>converters.py</b></a> - Moduł z komendami konwertującymi liczby.
+            </li>
+            <li>
+                <b>misc.py</b> - Moduł z różnymi komendami.
+            </li>
+            <li>
+                <b>service.py</b> - Komenda pozwalająca na podgląd statusu usług systemctl na serwerze hostującym bota. Załaduj moduł i wpisz listę usług do service_list w pliku '.env'.
+            </li>
+            <li>
+                <b>template.py</b> - Przykładowy moduł (cog) służący jako szablon do tworzenia własnych modułów.
             </li>
         </ul>
 
