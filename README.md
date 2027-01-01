@@ -30,6 +30,7 @@ If you're using non-Ubuntu 22.04 based distros you need to create python3 virtua
 - Log messages sent by users on discord channels
 - AdvancedChannelListener (ACL v4.1) for advanced user message logging[^3]
 - Connect channels between servers to communicate with each other
+- Create and load your own cogs 
 - Use sqlite3 database to register users and grant bot moderators access to mod commands (+level system in future)
 
 ## Advantages of Linux
